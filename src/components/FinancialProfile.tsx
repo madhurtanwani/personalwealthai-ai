@@ -8,7 +8,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Slider } from '@/components/ui/slider'
 import { Badge } from '@/components/ui/badge'
-import { User, DollarSign, Shield, Target, TrendUp, Clock } from '@phosphor-icons/react'
+import { User, CurrencyInr, Shield, Target, TrendUp, Clock } from '@phosphor-icons/react'
 
 interface UserProfile {
   age: number
@@ -51,7 +51,7 @@ export function FinancialProfile({ initialData, onComplete }: FinancialProfilePr
     { value: 'retirement', label: 'Retirement Planning', icon: Clock },
     { value: 'tax-saving', label: 'Tax Saving', icon: Shield },
     { value: 'child-education', label: 'Child Education', icon: Target },
-    { value: 'house-purchase', label: 'House Purchase', icon: DollarSign },
+    { value: 'house-purchase', label: 'House Purchase', icon: CurrencyInr  },
     { value: 'emergency-fund', label: 'Emergency Fund', icon: User }
   ]
 
@@ -157,11 +157,11 @@ export function FinancialProfile({ initialData, onComplete }: FinancialProfilePr
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             {sections[currentSection] && (() => {
-              const Icon = sections[currentSection].icon;
+              const Icon = sections[currentSection]?.icon;
               return (
                 <>
                   <Icon size={24} className="text-primary" />
-                  {sections[currentSection].title}
+                  {sections[currentSection]?.title}
                 </>
               );
             })()}
