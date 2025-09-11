@@ -157,7 +157,7 @@ export function FinancialProfile({ initialData, onComplete }: FinancialProfilePr
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             {sections[currentSection] && (() => {
-              const Icon = {sections[currentSection].icon};
+              const Icon = sections[currentSection].icon;
               return (
                 <>
                   <Icon size={24} className="text-primary" />
