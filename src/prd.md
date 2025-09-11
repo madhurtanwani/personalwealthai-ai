@@ -1,347 +1,197 @@
 # InvestAI - AI-Powered Portfolio Management System
-## Product Requirements Document (PRD)
-
-### Version: 1.0
-### Date: December 2024
-### Target Market: Indian Retail Investors
-
----
 
 ## Core Purpose & Success
 
-### Mission Statement
-InvestAI democratizes professional-grade portfolio management by providing AI-powered, personalized investment strategies for Indian retail investors, making sophisticated financial planning accessible through an intuitive, conversational interface.
+**Mission Statement**: InvestAI democratizes professional-grade investment management by providing personalized, AI-powered portfolio recommendations and seamless broker integration for the Indian market.
 
-### Success Indicators
-- **User Engagement**: 80%+ completion rate from profile setup to strategy generation
-- **Investment Execution**: 60%+ of users proceed to actual investment through broker integration
-- **Portfolio Performance**: Generated portfolios match or exceed benchmark indices (Nifty 50, BSE 500) risk-adjusted returns
-- **User Satisfaction**: 4.5+ star rating with positive feedback on strategy clarity and ease of use
-- **Retention**: 70%+ of users return within 30 days to monitor or adjust portfolios
+**Success Indicators**: 
+- Users successfully complete the financial profiling process (>90% completion rate)
+- AI generates relevant, personalized investment strategies
+- Users can seamlessly execute recommended investments through broker integration
+- Portfolio recommendations are tax-efficient and optimized for Indian regulations
 
-### Experience Qualities
-1. **Intelligent**: Sophisticated AI analysis that feels like consulting with a financial advisor
-2. **Accessible**: Complex financial concepts explained simply with clear visual guidance
-3. **Trustworthy**: Transparent recommendations with clear reasoning and regulatory compliance
-
----
+**Experience Qualities**: Trustworthy, Intelligent, Accessible
 
 ## Project Classification & Approach
 
-### Complexity Level: Complex Application
-- **Multi-step user journey** with state persistence across sessions
-- **AI integration** for strategy generation and portfolio optimization
-- **Third-party broker integrations** for investment execution
-- **Real-time data processing** for portfolio recommendations
-- **Regulatory compliance** for Indian financial markets
+**Complexity Level**: Complex Application - Advanced functionality with multi-step user journeys, AI integration, financial calculations, and external broker integrations
 
-### Primary User Activity: Creating
-Users are actively creating a personalized investment portfolio through guided interaction, moving from profile assessment to strategy selection to actual investment execution.
-
----
+**Primary User Activity**: Creating - Users actively build their personalized investment portfolio through guided steps
 
 ## Thought Process for Feature Selection
 
-### Core Problem Analysis
-Traditional investment advisory services in India are either:
-- **Too expensive**: High minimum investments (₹25L+) for portfolio management services
-- **Too generic**: One-size-fits-all mutual fund recommendations
-- **Too complex**: Overwhelming choice paralysis with 40,000+ investment options
-- **Too fragmented**: Multiple platforms needed for research, planning, and execution
+**Core Problem Analysis**: Retail investors in India lack access to professional portfolio management services due to high minimum investment requirements and complex processes. Most DIY investment platforms provide tools but lack personalized guidance.
 
-InvestAI solves this by providing **personalized, AI-driven investment strategies** with **seamless execution** through a **single, intuitive interface**.
+**User Context**: Users engage when they're ready to start investing or optimize their existing portfolio. They need confidence in their investment decisions and want professional-grade recommendations without paying high advisory fees.
 
-### User Context
-**When**: Users typically engage during:
-- Major life events (new job, marriage, home purchase)
-- Tax planning season (January-March)
-- Market volatility periods
-- Weekend financial planning sessions
+**Critical Path**: 
+1. User discovers the platform and understands the value proposition
+2. User completes comprehensive financial profiling
+3. AI generates personalized investment strategies
+4. User reviews and selects preferred strategy
+5. System creates specific portfolio with actual securities
+6. User connects broker account and executes investments
+7. User monitors portfolio performance over time
 
-**How**: Users want:
-- Mobile-first experience for busy professionals
-- Quick decision-making tools (under 15 minutes)
-- Clear explanations without financial jargon
-- Confidence in their investment choices
-
-### Critical Path
-1. **Trust Building**: Demonstrate expertise through professional interface and clear explanations
-2. **Profile Assessment**: Capture comprehensive financial picture without overwhelming user
-3. **Strategy Presentation**: Present AI recommendations with clear reasoning and customization options
-4. **Portfolio Visualization**: Show concrete investment allocations with expected outcomes
-5. **Execution Bridge**: Seamlessly connect to broker for actual investment
-
-### Key Moments
-1. **Strategy Reveal**: The moment AI presents personalized recommendations - must feel magical yet credible
-2. **Customization**: When users adjust strategy parameters - must provide immediate feedback on impact
-3. **Investment Decision**: Final commit to invest - must inspire confidence while being completely transparent
-
----
+**Key Moments**: 
+1. Strategy generation reveal - where AI demonstrates its intelligence
+2. Portfolio breakdown showing specific investments - building confidence through transparency
+3. Broker integration - seamless transition from recommendation to execution
 
 ## Essential Features
 
-### 1. Intelligent Financial Profiling
-**What it does**: Captures user's complete financial picture through conversational interface
-- Age, income, existing investments
-- Risk tolerance assessment through scenario-based questions
-- Investment goals (retirement, children's education, wealth creation)
-- Tax bracket and optimization preferences
-- Investment experience and preferences
+### Financial Profile Assessment
+- **Functionality**: Multi-step form capturing age, income, risk tolerance, investment goals, experience, tax bracket, and timeline
+- **Purpose**: Enables AI to generate truly personalized recommendations based on individual circumstances
+- **Success Criteria**: Complete profile capture with validation, progressive disclosure to reduce cognitive load
 
-**Why it matters**: Accurate profiling is foundation for relevant recommendations
-**Success criteria**: 95%+ users complete profile; AI generates contextually appropriate strategies
+### AI-Powered Strategy Generation
+- **Functionality**: AI analyzes user profile against market data and Indian financial regulations to generate 2-3 personalized investment strategies
+- **Purpose**: Provides professional-grade strategic advice typically available only to high-net-worth individuals
+- **Success Criteria**: Strategies are clearly differentiated, risk-appropriate, and include specific asset allocation recommendations
 
-### 2. AI Strategy Generation
-**What it does**: Generates 2-3 personalized investment strategies using advanced algorithms
-- Asset allocation across equity, debt, real estate, commodities
-- Geographic diversification (domestic vs international)
-- Investment vehicle selection (direct stocks, mutual funds, ETFs)
-- Tax optimization strategies
-- Risk-adjusted return projections
+### Portfolio Construction
+- **Functionality**: Converts selected strategy into specific investments (mutual funds, ETFs, stocks, bonds, REITs) with exact allocations and amounts
+- **Purpose**: Bridges the gap between strategy and execution with actionable recommendations
+- **Success Criteria**: Portfolio includes specific securities available in Indian market, optimized for tax efficiency
 
-**Why it matters**: Transforms complex financial planning into digestible options
-**Success criteria**: Strategies align with user profile; clear differentiation between options
+### Broker Integration
+- **Functionality**: Seamless connection with major Indian brokers (Zerodha, Groww, Upstox) for direct investment execution
+- **Purpose**: Eliminates friction between recommendation and execution, enabling immediate action
+- **Success Criteria**: Secure connection, order placement, and confirmation within the application
 
-### 3. Dynamic Portfolio Recommendations
-**What it does**: Converts selected strategy into specific, actionable investment recommendations
-- Specific stocks, mutual funds, ETFs, bonds
-- Exact allocation percentages and amounts
-- Tax implications and optimization suggestions
-- Cost analysis (expense ratios, brokerage fees)
-- Expected returns and risk metrics
-
-**Why it matters**: Bridges gap between strategy and execution
-**Success criteria**: Portfolios are immediately investable; costs and returns clearly explained
-
-### 4. Broker Integration & Execution
-**What it does**: Enables direct investment through integrated broker platforms
-- Integration with major Indian brokers (Zerodha, Groww, Angel One)
-- One-click portfolio execution
-- Real-time price updates and order status
-- Transaction cost preview
-
-**Why it matters**: Eliminates friction between decision and action
-**Success criteria**: 90%+ successful order execution; transparent cost disclosure
-
-### 5. Portfolio Monitoring Dashboard
-**What it does**: Provides ongoing portfolio tracking and optimization alerts
-- Real-time portfolio performance
-- Rebalancing recommendations
-- Tax-loss harvesting opportunities
-- Goal progress tracking
-
-**Why it matters**: Maintains long-term user engagement and portfolio health
-**Success criteria**: Users check dashboard regularly; act on recommendations
-
----
+### Interactive Portfolio Visualization
+- **Functionality**: Charts and graphs showing asset allocation, expected returns, and performance projections
+- **Purpose**: Builds user confidence through clear visual communication of portfolio composition
+- **Success Criteria**: Intuitive charts that help users understand their investment mix
 
 ## Design Direction
 
 ### Visual Tone & Identity
 
-#### Emotional Response
-The design should evoke **confidence, clarity, and sophistication** while remaining approachable. Users should feel they're accessing institutional-grade tools made simple, not simplified tools trying to appear sophisticated.
+**Emotional Response**: The design should evoke confidence, sophistication, and trust while remaining approachable and non-intimidating for novice investors.
 
-#### Design Personality
-**Professional yet approachable**: Clean, minimalist interface with subtle sophistication. Think "Apple Store meets Bloomberg Terminal" - high-quality, intuitive, with depth available when needed.
+**Design Personality**: Professional yet friendly - similar to modern fintech applications like Stripe or Notion. Clean, sophisticated, and intelligent without being cold or corporate.
 
-#### Visual Metaphors
-- **Growth trajectories**: Subtle upward trends in graphics and layouts
-- **Balance and stability**: Symmetric layouts and balanced compositions
-- **Transparency**: Clear information hierarchy with no hidden details
+**Visual Metaphors**: Growth, building, and guidance - using elements that suggest upward progression and professional expertise.
 
-#### Simplicity Spectrum
-**Minimal with progressive disclosure**: Start with essential information, allow users to dive deeper. Complex financial data should be digestible at a glance but expandable for detail.
+**Simplicity Spectrum**: Sophisticated simplicity - complex financial concepts presented through clean, intuitive interfaces.
 
 ### Color Strategy
 
-#### Color Scheme Type: Custom Professional Palette
-**Primary Blue (#1e3a8a)**: Deep, trustworthy blue conveying stability and expertise
-- Psychology: Trust, reliability, financial expertise
-- Usage: Primary actions, key metrics, brand elements
+**Color Scheme Type**: Analogous with strategic accent colors
 
-**Secondary Gray Scale**: Sophisticated neutrals for content hierarchy
-- Light backgrounds with high contrast for readability
-- Muted grays for secondary information
+**Primary Color**: Deep blue (oklch(0.35 0.15 240)) - conveys trust, stability, and financial expertise
+**Secondary Colors**: Neutral grays and whites for foundation and breathing room
+**Accent Color**: Warm amber (oklch(0.7 0.15 45)) - used sparingly for important CTAs and success states
+**Success/Growth Color**: Emerald green for positive financial indicators
+**Warning/Risk Color**: Coral red for high-risk elements
 
-**Accent Gold (#f59e0b)**: Warm accent for positive actions and growth indicators
-- Psychology: Prosperity, optimism, achievement
-- Usage: Success states, growth indicators, call-to-actions
+**Color Psychology**: Blue builds financial trust, amber creates urgency for action, green reinforces positive outcomes
 
-**Supporting Colors**:
-- **Green (#10b981)**: Positive performance, gains
-- **Red (#ef4444)**: Losses, risk warnings (used sparingly)
-- **Purple (#8b5cf6)**: Premium features, AI-powered elements
-
-#### Color Accessibility
-All text meets WCAG AA standards (4.5:1 contrast ratio). Color is never the only indicator of meaning - always paired with icons or text labels.
-
-#### Foreground/Background Pairings
-- **Primary on White**: #1e3a8a on #ffffff (7.2:1 contrast) ✓
-- **Body text on White**: #374151 on #ffffff (9.1:1 contrast) ✓
-- **Muted text on White**: #6b7280 on #ffffff (4.6:1 contrast) ✓
-- **White on Primary**: #ffffff on #1e3a8a (7.2:1 contrast) ✓
-- **White on Accent**: #ffffff on #f59e0b (3.1:1 contrast - for large text only) ✓
+**Foreground/Background Pairings**:
+- Primary text on background: Deep blue-gray on pure white (WCAG AAA compliant)
+- Primary CTA text on primary: White on deep blue (7.2:1 contrast ratio)
+- Secondary text on cards: Medium gray on off-white (4.8:1 contrast ratio)
+- Accent text on accent: White on amber (6.1:1 contrast ratio)
 
 ### Typography System
 
-#### Font Pairing Strategy
-**Primary**: Inter - Clean, modern sans-serif optimized for digital interfaces
-- Excellent readability across all sizes
-- Professional yet approachable personality
-- Strong number rendering for financial data
+**Font Pairing Strategy**: Single font family (Inter) with varied weights for hierarchy and personality
 
-**Secondary**: System fonts as fallback for performance
+**Typographic Hierarchy**: 
+- H1: Inter Bold 32px for main headings
+- H2: Inter Semibold 24px for section headers  
+- H3: Inter Medium 18px for subsections
+- Body: Inter Regular 16px for primary content
+- Caption: Inter Regular 14px for secondary information
 
-#### Typographic Hierarchy
-1. **Page Headers (32px)**: Bold, commanding presence
-2. **Section Headers (24px)**: Medium weight, clear structure
-3. **Card Titles (18px)**: Semibold, scannable
-4. **Body Text (16px)**: Regular weight, optimized line height (1.6)
-5. **Supporting Text (14px)**: Medium gray, contextual information
-6. **Captions (12px)**: Light gray, metadata
+**Font Personality**: Inter conveys modern professionalism and excellent readability across devices
 
-#### Font Personality
-Inter conveys **modern professionalism** with excellent legibility for financial data while remaining warm and approachable.
+**Typography Consistency**: Consistent line-height (1.5x font size) and letter-spacing for optimal readability
 
-#### Readability Focus
-- **Line length**: 45-75 characters for body text
-- **Line height**: 1.6 for body text, 1.3 for headings
-- **Paragraph spacing**: 1.5em for clear separation
-
-#### Google Fonts Implementation
-```html
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-```
+**Legibility Check**: Inter is specifically designed for UI readability and performs excellently at all sizes
 
 ### Visual Hierarchy & Layout
 
-#### Attention Direction
-F-pattern reading flow with strategic placement of key actions on the right side. Important metrics and calls-to-action use primary colors and increased visual weight.
+**Attention Direction**: Progressive disclosure guides users through complex financial concepts step-by-step
 
-#### White Space Philosophy
-**Generous spacing** creates sense of premium quality and reduces cognitive load. 24px base spacing unit with 1.5x and 2x multipliers for larger gaps.
+**White Space Philosophy**: Generous spacing creates calm, professional atmosphere and prevents overwhelming users with financial complexity
 
-#### Grid System
-**12-column grid** with 24px gutters, allowing flexible layouts while maintaining alignment. Mobile-first responsive approach.
+**Grid System**: 12-column responsive grid with consistent 24px gutters
 
-#### Responsive Approach
-- **Mobile (320px+)**: Single column, touch-optimized
-- **Tablet (768px+)**: Two-column layouts, expanded touch targets
-- **Desktop (1024px+)**: Multi-column layouts, hover states
-
-#### Content Density
-**Scannable at a glance** with ability to drill down. Financial data uses progressive disclosure - summary view with expandable details.
+**Content Density**: Balanced approach - enough information to build confidence without overwhelming novice investors
 
 ### Animations
 
-#### Purposeful Meaning
-Animations communicate **confidence and expertise** through smooth, purposeful transitions that mirror financial growth and stability.
+**Purposeful Meaning**: Smooth transitions reinforce the guided nature of the experience and build confidence in the AI's processing
 
-#### Hierarchy of Movement
-1. **Page transitions**: Smooth slides that maintain context
-2. **Data updates**: Gentle fades and number counting animations
-3. **Interactive feedback**: Subtle hover effects and button states
-4. **Loading states**: Professional progress indicators
+**Key Animations**:
+- Strategy generation loading with progress indicators
+- Smooth transitions between steps
+- Subtle hover states on interactive elements
+- Chart animations that reveal data progressively
 
-#### Contextual Appropriateness
-**Subtle and functional**: Animations enhance usability without distracting from financial decision-making. Timing feels natural and responsive.
+**Contextual Appropriateness**: Professional, measured animations that reinforce trust rather than flashiness
 
 ### UI Elements & Component Selection
 
-#### Component Usage
-- **Cards**: Primary content containers for strategies, portfolios
-- **Buttons**: Clear hierarchy (Primary, Secondary, Ghost)
-- **Forms**: Multi-step with progress indicators
-- **Tables**: For detailed portfolio breakdowns
-- **Charts**: D3.js for portfolio visualizations
-- **Modals**: For confirmation dialogs and detailed explanations
+**Component Usage**:
+- Cards for grouping related financial information
+- Progress bars for multi-step processes
+- Charts for portfolio visualization (Recharts integration)
+- Tables for detailed investment breakdowns
+- Badges for risk levels and categories
+- Sliders for allocation adjustments
 
-#### Component Customization
-- **Rounded corners (12px)**: Modern, approachable feel
-- **Subtle shadows**: Depth without distraction
-- **Custom focus states**: Prominent ring indicators
-- **Tailwind-based spacing**: Consistent 8px grid system
+**Component Customization**: Shadcn components styled with financial-appropriate color scheme and rounded corners (--radius: 0.75rem)
 
-#### Icon Selection (Phosphor Icons)
-- **TrendUp**: Growth, investment success
-- **Shield**: Security, risk management
-- **Brain**: AI-powered features
-- **Target**: Goal-oriented investing
-- **PieChart**: Portfolio diversification
-
-#### Spacing System
-Base unit: 8px (Tailwind: space-2)
-- Component padding: 16px-24px
-- Section spacing: 32px-48px
-- Page margins: 24px mobile, 48px desktop
+**Mobile Adaptation**: Stack-first approach with progressive enhancement for larger screens
 
 ### Accessibility & Readability
 
-#### Contrast Goal
-**WCAG AA compliance minimum** with preference for AAA where possible. All interactive elements meet accessibility guidelines.
-
----
+**Contrast Goal**: WCAG AA compliance minimum, AAA preferred for primary text
+**Color-blind Friendly**: All critical information conveyed through multiple visual cues beyond color
+**Keyboard Navigation**: Full keyboard accessibility with logical tab order
+**Screen Reader Support**: Semantic HTML with proper ARIA labels for financial data
 
 ## Edge Cases & Problem Scenarios
 
-### Potential Obstacles
-1. **Regulatory Changes**: Indian financial regulations may impact recommendations
-2. **Market Volatility**: Extreme market conditions may affect AI model performance
-3. **Broker API Failures**: Third-party integration dependencies
-4. **User Profile Accuracy**: Incomplete or inaccurate user information leading to poor recommendations
+**Potential Obstacles**:
+- Users abandoning during lengthy financial profiling
+- AI generating inappropriate recommendations
+- Broker connection failures
+- Market volatility affecting recommendations
 
-### Edge Case Handling
-1. **Insufficient Profile Data**: Progressive disclosure with smart defaults
-2. **Market Closures**: Clear messaging about execution timing
-3. **Failed Transactions**: Graceful error handling with alternative options
-4. **Performance Tracking**: Realistic expectations and benchmark comparisons
+**Edge Case Handling**:
+- Save progress automatically during profiling
+- Provide clear explanations for all AI recommendations
+- Graceful fallbacks for broker integration issues
+- Regular disclaimer about market risks
 
-### Technical Constraints
-- **Real-time Data**: Dependency on market data providers
-- **AI Model Accuracy**: Continuous learning and validation required
-- **Scalability**: Architecture must handle increasing user base
-- **Compliance**: Adherence to SEBI guidelines and regulations
-
----
+**Technical Constraints**:
+- Real-time market data integration limitations
+- Broker API rate limits
+- Regulatory compliance requirements for financial advice
 
 ## Implementation Considerations
 
-### Scalability Needs
-- **Microservices architecture** for independent scaling of AI, data, and user management
-- **Caching strategies** for market data and user preferences
-- **Progressive enhancement** for feature rollouts
+**Scalability Needs**: Architecture supports multiple broker integrations and additional asset classes (crypto, international markets)
 
-### Testing Focus
-- **A/B testing** for user flow optimization
-- **Backtesting** for AI strategy validation
-- **Load testing** for broker integration reliability
-- **Accessibility testing** for inclusive design
+**Testing Focus**: AI recommendation accuracy, broker integration reliability, financial calculation precision
 
-### Critical Questions
-1. How do we maintain AI model accuracy across different market conditions?
-2. What fallback strategies exist if primary broker integrations fail?
-3. How do we handle users with complex financial situations beyond our model's scope?
-4. What compliance documentation is required for investment recommendations?
-
----
+**Critical Questions**: 
+- How do we ensure AI recommendations remain compliant with Indian financial regulations?
+- What fallback mechanisms exist if broker integrations fail?
+- How do we handle users with complex financial situations that don't fit standard profiles?
 
 ## Reflection
 
-### Unique Approach
-InvestAI's strength lies in combining **sophisticated AI analysis** with **intuitive user experience** and **seamless execution**. Unlike existing robo-advisors that focus on single asset classes, we provide comprehensive portfolio management across all investment vehicles available to Indian investors.
+This approach uniquely combines enterprise-grade investment advisory capabilities with consumer-friendly UX, specifically tailored for the Indian market. The AI-driven personalization addresses the gap between generic investment platforms and expensive financial advisors.
 
-### Key Assumptions
-1. Users want personalized advice but lack time for extensive research
-2. AI recommendations will be trusted if reasoning is transparent
-3. Integration complexity can be hidden behind simple user interfaces
-4. Indian retail investors are ready for AI-powered financial advice
+Key assumptions to validate:
+- Users will trust AI-generated financial advice
+- Broker integrations can be implemented reliably
+- The guided approach doesn't feel overly prescriptive
 
-### Exceptional Solution Elements
-1. **Conversational AI**: Natural language explanations of complex financial concepts
-2. **Visual Portfolio Builder**: Interactive tools for strategy customization
-3. **Broker Agnostic**: Works with user's preferred investment platform
-4. **Continuous Learning**: AI improves recommendations based on market performance and user feedback
-5. **Educational Component**: Builds user financial literacy alongside portfolio management
-
-This approach transforms investment planning from a daunting, expert-required process into an accessible, engaging experience that empowers users to make confident financial decisions.
+What makes this exceptional is the seamless bridge between sophisticated financial planning and execution, democratizing professional investment management for retail investors in India.
