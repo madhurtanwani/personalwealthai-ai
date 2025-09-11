@@ -7,8 +7,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Slider } from '@/components/ui/slider'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
-import { PieChart, TrendUp, DollarSign, Building, Coins, Droplets, ArrowRight, Info } from '@phosphor-icons/react'
+import { PieChart, TrendUp, TrendDown, DollarSign, Building, Coins, Droplets, ArrowRight, Info, Activity } from '@phosphor-icons/react'
 import { PieChart as RechartsPieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts'
+import { SecuritySearch } from '@/components/SecuritySearch'
+import { MarketData } from '@/components/MarketData'
+import { dataService, type SecurityData, type StockData, type MutualFundData, type ETFData } from '@/services/dataService'
 
 interface UserProfile {
   age: number
@@ -23,6 +26,7 @@ interface UserProfile {
 
 interface Investment {
   name: string
+  symbol: string
   type: 'stock' | 'mutual_fund' | 'etf' | 'bond' | 'reit' | 'fd' | 'gold'
   category: 'equity' | 'debt' | 'realestate' | 'commodities' | 'liquid'
   allocation: number
@@ -31,6 +35,8 @@ interface Investment {
   taxImplication: string
   riskLevel: 'Low' | 'Medium' | 'High'
   description: string
+  currentPrice?: number
+  marketData?: SecurityData
 }
 
 interface Portfolio {
@@ -58,24 +64,69 @@ export function PortfolioRecommendation({ userProfile, strategy, onComplete }: P
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null)
   const [customAllocation, setCustomAllocation] = useState<any>(null)
   const [investmentAmount, setInvestmentAmount] = useState([100000])
+  const [selectedSecurities, setSelectedSecurities] = useState<SecurityData[]>([])
+  const [realTimeData, setRealTimeData] = useState<SecurityData[]>([])
 
   useEffect(() => {
     generatePortfolio()
   }, [])
 
+  useEffect(() => {
+    if (portfolio) {
+      // Subscribe to real-time updates for portfolio securities
+      const symbols = portfolio.investments
+        .filter(inv => inv.symbol)
+        .map(inv => inv.symbol)
+      
+      if (symbols.length > 0) {
+        const unsubscribe = dataService.subscribeToRealTimeUpdates(symbols, (updates) => {
+          setRealTimeData(updates)
+        })
+        
+        return unsubscribe
+      }
+    }
+  }, [portfolio])
+
   const generatePortfolio = async () => {
     setIsGenerating(true)
     
-    // Simulate portfolio generation
-    await new Promise(resolve => setTimeout(resolve, 2000))
-    
-    const generatedPortfolio = createPersonalizedPortfolio(userProfile, strategy, investmentAmount[0])
-    setPortfolio(generatedPortfolio)
-    setCustomAllocation(generatedPortfolio.allocation)
-    setIsGenerating(false)
+    try {
+      // Fetch real market data for recommendations
+      const [stocks, mutualFunds, etfs] = await Promise.all([
+        dataService.getStocks(),
+        dataService.getMutualFunds(),
+        dataService.getETFs()
+      ])
+      
+      // Simulate portfolio generation with real data
+      await new Promise(resolve => setTimeout(resolve, 2000))
+      
+      const generatedPortfolio = createPersonalizedPortfolio(
+        userProfile, 
+        strategy, 
+        investmentAmount[0],
+        { stocks, mutualFunds, etfs }
+      )
+      setPortfolio(generatedPortfolio)
+      setCustomAllocation(generatedPortfolio.allocation)
+    } catch (error) {
+      console.error('Failed to generate portfolio:', error)
+      // Fallback to mock data
+      const generatedPortfolio = createPersonalizedPortfolio(userProfile, strategy, investmentAmount[0])
+      setPortfolio(generatedPortfolio)
+      setCustomAllocation(generatedPortfolio.allocation)
+    } finally {
+      setIsGenerating(false)
+    }
   }
 
-  const createPersonalizedPortfolio = (profile: UserProfile, strategyId: string, amount: number): Portfolio => {
+  const createPersonalizedPortfolio = (
+    profile: UserProfile, 
+    strategyId: string, 
+    amount: number,
+    marketData?: { stocks: StockData[], mutualFunds: MutualFundData[], etfs: ETFData[] }
+  ): Portfolio => {
     let allocation: any
     let investments: Investment[] = []
 
@@ -88,60 +139,90 @@ export function PortfolioRecommendation({ userProfile, strategy, onComplete }: P
       allocation = { equity: 80, debt: 10, realestate: 5, commodities: 3, liquid: 2 }
     }
 
-    // Generate specific investments
+    // Generate specific investments using real market data when available
     if (allocation.equity > 0) {
+      // Try to use real mutual fund data
+      const largCapFund = marketData?.mutualFunds.find(mf => 
+        mf.category?.toLowerCase().includes('large') || mf.name.toLowerCase().includes('bluechip')
+      )
+      
+      const smallCapFund = marketData?.mutualFunds.find(mf => 
+        mf.category?.toLowerCase().includes('small') || mf.name.toLowerCase().includes('small')
+      )
+      
+      const indexETF = marketData?.etfs.find(etf => 
+        etf.tracking_index?.toLowerCase().includes('nifty')
+      )
+
       investments.push(
         {
-          name: 'HDFC Top 100 Fund',
+          name: largCapFund?.name || 'HDFC Top 100 Fund',
+          symbol: largCapFund?.symbol || 'HDFCTOP100',
           type: 'mutual_fund',
           category: 'equity',
           allocation: allocation.equity * 0.4,
           expectedReturn: '12-15%',
-          expenseRatio: '1.05%',
+          expenseRatio: largCapFund?.expense_ratio ? `${largCapFund.expense_ratio}%` : '1.05%',
           taxImplication: 'LTCG: 10% above ₹1L',
           riskLevel: 'Medium',
-          description: 'Large-cap equity fund for stable growth'
+          description: 'Large-cap equity fund for stable growth',
+          currentPrice: largCapFund?.nav || largCapFund?.price,
+          marketData: largCapFund
         },
         {
-          name: 'Nippon India Small Cap Fund',
+          name: smallCapFund?.name || 'Nippon India Small Cap Fund',
+          symbol: smallCapFund?.symbol || 'NIPPONSMALL',
           type: 'mutual_fund',
           category: 'equity',
           allocation: allocation.equity * 0.3,
           expectedReturn: '15-20%',
-          expenseRatio: '1.82%',
+          expenseRatio: smallCapFund?.expense_ratio ? `${smallCapFund.expense_ratio}%` : '1.82%',
           taxImplication: 'LTCG: 10% above ₹1L',
           riskLevel: 'High',
-          description: 'Small-cap fund for high growth potential'
+          description: 'Small-cap fund for high growth potential',
+          currentPrice: smallCapFund?.nav || smallCapFund?.price,
+          marketData: smallCapFund
         },
         {
-          name: 'Motilal Oswal NASDAQ 100 ETF',
+          name: indexETF?.name || 'Motilal Oswal NASDAQ 100 ETF',
+          symbol: indexETF?.symbol || 'NIFTYBEES',
           type: 'etf',
           category: 'equity',
           allocation: allocation.equity * 0.3,
           expectedReturn: '10-14%',
-          expenseRatio: '0.30%',
+          expenseRatio: indexETF?.expense_ratio ? `${indexETF.expense_ratio}%` : '0.30%',
           taxImplication: 'LTCG: 10% above ₹1L',
           riskLevel: 'Medium',
-          description: 'International diversification via US markets'
+          description: indexETF?.tracking_index ? `Tracks ${indexETF.tracking_index}` : 'International diversification via US markets',
+          currentPrice: indexETF?.price,
+          marketData: indexETF
         }
       )
     }
 
     if (allocation.debt > 0) {
+      const corporateBondFund = marketData?.mutualFunds.find(mf => 
+        mf.name.toLowerCase().includes('corporate') && mf.name.toLowerCase().includes('bond')
+      )
+      
       investments.push(
         {
-          name: 'ICICI Prudential Corporate Bond Fund',
+          name: corporateBondFund?.name || 'ICICI Prudential Corporate Bond Fund',
+          symbol: corporateBondFund?.symbol || 'ICICIPRUCOPBOND',
           type: 'mutual_fund',
           category: 'debt',
           allocation: allocation.debt * 0.6,
           expectedReturn: '7-9%',
-          expenseRatio: '0.52%',
+          expenseRatio: corporateBondFund?.expense_ratio ? `${corporateBondFund.expense_ratio}%` : '0.52%',
           taxImplication: 'As per income tax slab',
           riskLevel: 'Low',
-          description: 'High-grade corporate bonds for stable income'
+          description: 'High-grade corporate bonds for stable income',
+          currentPrice: corporateBondFund?.nav || corporateBondFund?.price,
+          marketData: corporateBondFund
         },
         {
           name: 'SBI Magnum Gilt Fund',
+          symbol: 'SBIGILT',
           type: 'mutual_fund',
           category: 'debt',
           allocation: allocation.debt * 0.4,
@@ -157,6 +238,7 @@ export function PortfolioRecommendation({ userProfile, strategy, onComplete }: P
     if (allocation.realestate > 0) {
       investments.push({
         name: 'Embassy Office Parks REIT',
+        symbol: 'EMBASSY',
         type: 'reit',
         category: 'realestate',
         allocation: allocation.realestate,
@@ -168,22 +250,30 @@ export function PortfolioRecommendation({ userProfile, strategy, onComplete }: P
     }
 
     if (allocation.commodities > 0) {
+      const goldETF = marketData?.etfs.find(etf => 
+        etf.name.toLowerCase().includes('gold')
+      )
+      
       investments.push({
-        name: 'SBI Gold ETF',
+        name: goldETF?.name || 'SBI Gold ETF',
+        symbol: goldETF?.symbol || 'GOLDSHARE',
         type: 'etf',
         category: 'commodities',
         allocation: allocation.commodities,
         expectedReturn: '6-10%',
-        expenseRatio: '0.75%',
+        expenseRatio: goldETF?.expense_ratio ? `${goldETF.expense_ratio}%` : '0.75%',
         taxImplication: 'LTCG: 20% with indexation',
         riskLevel: 'Medium',
-        description: 'Gold exposure for inflation hedge'
+        description: 'Gold exposure for inflation hedge',
+        currentPrice: goldETF?.price,
+        marketData: goldETF
       })
     }
 
     if (allocation.liquid > 0) {
       investments.push({
         name: 'HDFC Liquid Fund',
+        symbol: 'HDFCLIQUID',
         type: 'mutual_fund',
         category: 'liquid',
         allocation: allocation.liquid,
@@ -264,6 +354,9 @@ export function PortfolioRecommendation({ userProfile, strategy, onComplete }: P
           Specific investment recommendations optimized for tax efficiency and returns
         </p>
       </div>
+
+      {/* Market Overview */}
+      <MarketData className="mb-6" />
 
       {/* Investment Amount Selector */}
       <Card>
@@ -367,51 +460,82 @@ export function PortfolioRecommendation({ userProfile, strategy, onComplete }: P
           </CardHeader>
           <CardContent>
             <Tabs defaultValue="investments" className="w-full">
-              <TabsList className="grid w-full grid-cols-3">
+              <TabsList className="grid w-full grid-cols-4">
                 <TabsTrigger value="investments">Investments</TabsTrigger>
                 <TabsTrigger value="allocation">Allocation</TabsTrigger>
                 <TabsTrigger value="returns">Returns</TabsTrigger>
+                <TabsTrigger value="explore">Explore</TabsTrigger>
               </TabsList>
               
               <TabsContent value="investments" className="mt-4">
                 <div className="space-y-4">
-                  {portfolio.investments.map((investment, index) => (
-                    <Card key={index} className="border-l-4 border-l-primary">
-                      <CardContent className="p-4">
-                        <div className="flex items-start justify-between mb-2">
-                          <div>
-                            <h4 className="font-semibold">{investment.name}</h4>
-                            <p className="text-sm text-muted-foreground">{investment.description}</p>
-                          </div>
-                          <div className="text-right">
-                            <Badge variant="outline" className="mb-1">
-                              {investment.allocation}%
-                            </Badge>
-                            <p className="text-sm font-medium">
-                              ₹{((portfolio.totalAmount * investment.allocation) / 100).toLocaleString('en-IN')}
-                            </p>
-                          </div>
-                        </div>
-                        
-                        <div className="grid grid-cols-2 gap-4 text-sm">
-                          <div>
-                            <span className="text-muted-foreground">Expected Return: </span>
-                            <span className="font-medium text-primary">{investment.expectedReturn}</span>
-                          </div>
-                          {investment.expenseRatio && (
+                  {portfolio.investments.map((investment, index) => {
+                    // Get real-time data for this investment
+                    const liveData = realTimeData.find(data => data.symbol === investment.symbol)
+                    const currentPrice = liveData?.price || investment.currentPrice
+                    const priceChange = liveData?.changePercent || 0
+                    
+                    return (
+                      <Card key={index} className="border-l-4 border-l-primary">
+                        <CardContent className="p-4">
+                          <div className="flex items-start justify-between mb-2">
                             <div>
-                              <span className="text-muted-foreground">Expense Ratio: </span>
-                              <span className="font-medium">{investment.expenseRatio}</span>
+                              <div className="flex items-center gap-2 mb-1">
+                                <h4 className="font-semibold">{investment.name}</h4>
+                                {liveData && (
+                                  <Badge variant="outline" className="text-xs">
+                                    <Activity size={12} className="mr-1" />
+                                    Live
+                                  </Badge>
+                                )}
+                              </div>
+                              <p className="text-sm text-muted-foreground">{investment.description}</p>
+                              {currentPrice && (
+                                <div className="flex items-center gap-2 mt-1">
+                                  <span className="text-sm font-medium">
+                                    ₹{currentPrice.toFixed(2)}
+                                  </span>
+                                  {liveData && (
+                                    <span className={`text-xs flex items-center gap-1 ${
+                                      priceChange >= 0 ? 'text-green-600' : 'text-red-600'
+                                    }`}>
+                                      {priceChange >= 0 ? <TrendUp size={12} /> : <TrendDown size={12} />}
+                                      {Math.abs(priceChange).toFixed(2)}%
+                                    </span>
+                                  )}
+                                </div>
+                              )}
                             </div>
-                          )}
-                          <div className="col-span-2">
-                            <span className="text-muted-foreground">Tax: </span>
-                            <span className="font-medium">{investment.taxImplication}</span>
+                            <div className="text-right">
+                              <Badge variant="outline" className="mb-1">
+                                {investment.allocation}%
+                              </Badge>
+                              <p className="text-sm font-medium">
+                                ₹{((portfolio.totalAmount * investment.allocation) / 100).toLocaleString('en-IN')}
+                              </p>
+                            </div>
                           </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
+                          
+                          <div className="grid grid-cols-2 gap-4 text-sm">
+                            <div>
+                              <span className="text-muted-foreground">Expected Return: </span>
+                              <span className="font-medium text-primary">{investment.expectedReturn}</span>
+                            </div>
+                            {investment.expenseRatio && (
+                              <div>
+                                <span className="text-muted-foreground">Expense Ratio: </span>
+                                <span className="font-medium">{investment.expenseRatio}</span>
+                              </div>
+                            )}
+                            <div className="col-span-2">
+                              <span className="text-muted-foreground">Tax: </span>
+                              <span className="font-medium">{investment.taxImplication}</span>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    )
+                  })}
                 </div>
               </TabsContent>
               
@@ -467,6 +591,27 @@ export function PortfolioRecommendation({ userProfile, strategy, onComplete }: P
                     Based on historical performance and current market conditions, your portfolio is expected 
                     to generate returns in the range of <span className="font-semibold text-primary">{portfolio.expectedReturn}</span> annually.
                   </p>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="explore" className="mt-4">
+                <div className="space-y-4">
+                  <div className="mb-4">
+                    <h4 className="font-medium mb-2">Explore Alternative Securities</h4>
+                    <p className="text-sm text-muted-foreground">
+                      Search and explore other investment options to customize your portfolio
+                    </p>
+                  </div>
+                  <SecuritySearch 
+                    onSelectSecurity={(security) => {
+                      setSelectedSecurities(prev => 
+                        prev.find(s => s.symbol === security.symbol) 
+                          ? prev.filter(s => s.symbol !== security.symbol)
+                          : [...prev, security]
+                      )
+                    }}
+                    selectedSecurities={selectedSecurities}
+                  />
                 </div>
               </TabsContent>
             </Tabs>

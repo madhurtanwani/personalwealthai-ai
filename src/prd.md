@@ -50,6 +50,16 @@
 - **Purpose**: Provides professional-grade strategic advice typically available only to high-net-worth individuals
 - **Success Criteria**: Strategies are clearly differentiated, risk-appropriate, and include specific asset allocation recommendations
 
+### Real-Time Market Data Integration
+- **Functionality**: Live market data for stocks, mutual funds, ETFs with real-time prices, performance metrics, and market overview
+- **Purpose**: Provides current market context and ensures portfolio recommendations are based on live data
+- **Success Criteria**: Real-time data updates, comprehensive coverage of Indian securities, market status indicators
+
+### Securities Database & Search
+- **Functionality**: Searchable database of stocks, mutual funds, and ETFs with detailed information including expense ratios, ratings, and performance data
+- **Purpose**: Enables users to explore alternative investments and understand the securities in their portfolio
+- **Success Criteria**: Fast search functionality, detailed security information, categorized filtering
+
 ### Portfolio Construction
 - **Functionality**: Converts selected strategy into specific investments (mutual funds, ETFs, stocks, bonds, REITs) with exact allocations and amounts
 - **Purpose**: Bridges the gap between strategy and execution with actionable recommendations
@@ -175,6 +185,18 @@
 - Regulatory compliance requirements for financial advice
 
 ## Implementation Considerations
+
+**Technical Architecture**:
+- Data Service Layer: Centralized service for fetching and caching market data from multiple sources
+- Real-time Updates: WebSocket connections for live price feeds and market status
+- API Integrations: NSE, BSE, AMFI for comprehensive Indian market coverage
+- Caching Strategy: 5-minute cache for market data to balance performance with freshness
+
+**Data Sources Integration**:
+- Stocks: NSE/BSE APIs for real-time prices, fundamentals, and corporate actions
+- Mutual Funds: AMFI database for NAV, AUM, expense ratios, and fund manager information
+- ETFs: Exchange data for tracking error, premium/discount, and underlying indices
+- Market Indices: Real-time index values and movements
 
 **Scalability Needs**: Architecture supports multiple broker integrations and additional asset classes (crypto, international markets)
 
