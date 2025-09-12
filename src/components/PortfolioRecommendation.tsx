@@ -715,7 +715,7 @@ Format the response with clear sections and specific recommendations that a clie
                   </ResponsiveContainer>
                 </div>
                 
-                </div>
+                <div className="mt-4">
                   <h4 className="font-medium mb-2">Return Projection</h4>
                   <p className="text-sm text-muted-foreground">
                     Based on historical performance and current market conditions, your portfolio is expected 

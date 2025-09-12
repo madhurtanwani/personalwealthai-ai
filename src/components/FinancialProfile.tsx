@@ -310,7 +310,7 @@ export function FinancialProfile({ initialData, onComplete }: FinancialProfilePr
                       <div className="flex items-center gap-3">
                         <Checkbox 
                           checked={isSelected}
-                          onChange={() => handleGoalToggle(goal.value)}
+                          onCheckedChange={() => handleGoalToggle(goal.value)}
                         />
                         <Icon size={20} className={isSelected ? 'text-primary' : 'text-muted-foreground'} />
                         <span className="font-medium">{goal.label}</span>
