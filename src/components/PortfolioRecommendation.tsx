@@ -446,22 +446,6 @@ Format the response with clear sections and specific recommendations that a clie
         </p>
       </div>
 
-      {/* LLM Prompt Display */}
-      {generatedPrompt && (
-        <Card className="border-amber-200 bg-amber-50/50">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-amber-800">
-              <Lightbulb size={20} />
-              Portfolio Generation Prompt
-            </CardTitle>
-            <CardDescription className="text-amber-700">
-              This detailed prompt was generated based on your profile and strategy selection. 
-              You can copy this prompt and use it with any LLM to get portfolio recommendations.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <Textarea
-              value={generatedPrompt}
               readOnly
               className="min-h-[200px] text-sm bg-white border-amber-200 resize-none"
               placeholder="Generated prompt will appear here..."
@@ -488,6 +472,22 @@ Format the response with clear sections and specific recommendations that a clie
         </Card>
       )}
 
+      {/* Market Overview */}
+      <MarketData className="mb-6" />
+
+      {/* Investment Amount Selector */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <DollarSign size={20} />
+            Investment Amount
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <Label>Initial Investment</Label>
+              <Badge variant="secondary">₹{investmentAmount[0].toLocaleString('en-IN')}</Badge>
       {/* Market Overview */}
       <MarketData className="mb-6" />
 
@@ -546,22 +546,6 @@ Format the response with clear sections and specific recommendations that a clie
             </div>
 
             <div className="h-48">
-              <ResponsiveContainer width="100%" height="100%">
-                <RechartsPieChart>
-                  <Pie
-                    data={pieData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={40}
-                    outerRadius={80}
-                    paddingAngle={2}
-                    dataKey="value"
-                  >
-                    {pieData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip formatter={(value) => `${value}%`} />
                 </RechartsPieChart>
               </ResponsiveContainer>
             </div>
@@ -660,7 +644,7 @@ Format the response with clear sections and specific recommendations that a clie
                                 <span className="font-medium">{investment.expenseRatio}</span>
                               </div>
                             )}
-                            <div className="col-span-2">
+                                ₹{((portfolio.totalAmount * investment.allocation) / 100).toLocaleString('en-IN')}
                               <span className="text-muted-foreground">Tax: </span>
                               <span className="font-medium">{investment.taxImplication}</span>
                             </div>
@@ -718,7 +702,7 @@ Format the response with clear sections and specific recommendations that a clie
                   </ResponsiveContainer>
                 </div>
                 
-                <div className="mt-4 p-4 bg-primary/5 rounded-lg">
+                </div>
                   <h4 className="font-medium mb-2">Return Projection</h4>
                   <p className="text-sm text-muted-foreground">
                     Based on historical performance and current market conditions, your portfolio is expected 
