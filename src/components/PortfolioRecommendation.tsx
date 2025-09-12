@@ -445,11 +445,11 @@ Format the response with clear sections and specific recommendations that a clie
           Specific investment recommendations optimized for tax efficiency and returns
         </p>
       </div>
-
-              readOnly
+      <Card>
+              <CardContent
               className="min-h-[200px] text-sm bg-white border-amber-200 resize-none"
               placeholder="Generated prompt will appear here..."
-            />
+            >
             <div className="flex justify-between items-center">
               <Badge variant="secondary" className="bg-amber-100 text-amber-800">
                 {generatedPrompt.length.toLocaleString()} characters
