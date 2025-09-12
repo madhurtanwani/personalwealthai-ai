@@ -10,6 +10,7 @@ import { FinancialProfile } from '@/components/FinancialProfile'
 import { StrategyGeneration } from '@/components/StrategyGeneration'
 import { PortfolioRecommendation } from '@/components/PortfolioRecommendation'
 import { BrokerIntegration } from '@/components/BrokerIntegration'
+import { PortfolioPerformance } from '@/components/PortfolioPerformance'
 
 type AppStep = 'welcome' | 'profile' | 'strategy' | 'portfolio' | 'broker' | 'dashboard'
 
@@ -143,24 +144,25 @@ function App() {
         )}
 
         {currentStep === 'dashboard' && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Investment Dashboard</CardTitle>
-              <CardDescription>Your portfolio is now active and being monitored</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="text-center py-8">
-                <PieChart size={64} className="mx-auto text-primary mb-4" />
-                <h3 className="text-lg font-semibold mb-2">Portfolio Successfully Created!</h3>
-                <p className="text-muted-foreground mb-4">
-                  Your investments are now active. We'll monitor performance and send you updates.
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-3xl font-bold mb-2">Portfolio Dashboard</h1>
+                <p className="text-muted-foreground">
+                  Track your investment performance and manage your portfolio
                 </p>
-                <Button onClick={() => setCurrentStep('profile')}>
-                  View Portfolio Details
-                </Button>
               </div>
-            </CardContent>
-          </Card>
+              <Button 
+                variant="outline" 
+                onClick={() => setCurrentStep('profile')}
+                className="flex items-center gap-2"
+              >
+                <Shield size={16} />
+                Edit Profile
+              </Button>
+            </div>
+            <PortfolioPerformance />
+          </div>
         )}
       </div>
     </div>

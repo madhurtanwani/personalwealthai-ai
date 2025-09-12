@@ -31,12 +31,13 @@
 4. User reviews and selects preferred strategy
 5. System creates specific portfolio with actual securities
 6. User connects broker account and executes investments
-7. User monitors portfolio performance over time
+7. User monitors portfolio performance and receives ongoing management through dashboard
 
 **Key Moments**: 
 1. Strategy generation reveal - where AI demonstrates its intelligence
 2. Portfolio breakdown showing specific investments - building confidence through transparency
 3. Broker integration - seamless transition from recommendation to execution
+4. Performance dashboard - ongoing engagement through real-time portfolio tracking
 
 ## Essential Features
 
@@ -69,6 +70,11 @@
 - **Functionality**: Seamless connection with major Indian brokers (Zerodha, Groww, Upstox) for direct investment execution
 - **Purpose**: Eliminates friction between recommendation and execution, enabling immediate action
 - **Success Criteria**: Secure connection, order placement, and confirmation within the application
+
+### Portfolio Performance Tracking
+- **Functionality**: Real-time portfolio monitoring with performance metrics, gain/loss tracking, alerts, and rebalancing recommendations
+- **Purpose**: Provides ongoing value after initial investment and builds long-term user engagement
+- **Success Criteria**: Live performance data, actionable alerts, intuitive rebalancing interface, historical performance analysis
 
 ### Interactive Portfolio Visualization
 - **Functionality**: Charts and graphs showing asset allocation, expected returns, and performance projections
