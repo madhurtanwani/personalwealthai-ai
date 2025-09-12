@@ -9,6 +9,8 @@
 - AI generates relevant, personalized investment strategies
 - Users can seamlessly execute recommended investments through broker integration
 - Portfolio recommendations are tax-efficient and optimized for Indian regulations
+- Users actively engage with portfolio performance tracking and notification preferences
+- Notification delivery achieves high success rates with user verification
 
 **Experience Qualities**: Trustworthy, Intelligent, Accessible
 
@@ -31,13 +33,16 @@
 4. User reviews and selects preferred strategy
 5. System creates specific portfolio with actual securities
 6. User connects broker account and executes investments
-7. User monitors portfolio performance and receives ongoing management through dashboard
+7. User monitors portfolio performance through comprehensive dashboard
+8. User configures notification preferences for ongoing portfolio updates
+9. User receives automated portfolio summaries and performance alerts
 
 **Key Moments**: 
 1. Strategy generation reveal - where AI demonstrates its intelligence
 2. Portfolio breakdown showing specific investments - building confidence through transparency
 3. Broker integration - seamless transition from recommendation to execution
-4. Performance dashboard - ongoing engagement through real-time portfolio tracking
+4. Performance dashboard - ongoing engagement through real-time portfolio tracking with investment amount-accurate calculations
+5. Notification setup - users opt-in to automated portfolio updates and performance alerts
 
 ## Essential Features
 
@@ -62,9 +67,9 @@
 - **Success Criteria**: Fast search functionality, detailed security information, categorized filtering
 
 ### Portfolio Construction
-- **Functionality**: Converts selected strategy into specific investments (mutual funds, ETFs, stocks, bonds, REITs) with exact allocations and amounts
-- **Purpose**: Bridges the gap between strategy and execution with actionable recommendations
-- **Success Criteria**: Portfolio includes specific securities available in Indian market, optimized for tax efficiency
+- **Functionality**: Converts selected strategy into specific investments (mutual funds, ETFs, stocks, bonds, REITs) with exact allocations based on user's selected investment amount
+- **Purpose**: Bridges the gap between strategy and execution with actionable recommendations tailored to actual investment amount
+- **Success Criteria**: Portfolio includes specific securities available in Indian market, optimized for tax efficiency, calculations accurate to selected investment amount
 
 ### Broker Integration
 - **Functionality**: Seamless connection with major Indian brokers (Zerodha, Groww, Upstox) for direct investment execution
@@ -72,14 +77,40 @@
 - **Success Criteria**: Secure connection, order placement, and confirmation within the application
 
 ### Portfolio Performance Tracking
-- **Functionality**: Real-time portfolio monitoring with performance metrics, gain/loss tracking, alerts, and rebalancing recommendations
+- **Functionality**: Comprehensive real-time portfolio monitoring with:
+  - Live performance metrics and gain/loss tracking
+  - Investment amount-based calculations using selected investment amount
+  - Portfolio summary and investment breakdown based on actual investment amount
+  - Day change tracking and percentage movements
+  - Performance metrics across multiple timeframes (1D, 1W, 1M, 3M, 1Y)
+  - Sector allocation analysis and top holdings display
 - **Purpose**: Provides ongoing value after initial investment and builds long-term user engagement
-- **Success Criteria**: Live performance data, actionable alerts, intuitive rebalancing interface, historical performance analysis
+- **Success Criteria**: Live performance data, actionable alerts, investment amount-accurate calculations
 
 ### Interactive Portfolio Visualization
 - **Functionality**: Charts and graphs showing asset allocation, expected returns, and performance projections
 - **Purpose**: Builds user confidence through clear visual communication of portfolio composition
 - **Success Criteria**: Intuitive charts that help users understand their investment mix
+
+### Performance Alerts & Notifications System
+- **Functionality**: Comprehensive notification system with:
+  - Email and SMS notification preferences with verification
+  - Portfolio summary notifications (daily, weekly, or monthly frequency)
+  - Performance alerts for significant portfolio changes
+  - Test notification functionality to verify delivery
+  - Scheduled background notification processing
+  - Real-time notification status and delivery confirmation
+- **Purpose**: Keeps users engaged with their portfolio performance and ensures they don't miss important changes
+- **Success Criteria**: Reliable delivery of notifications, user control over frequency and channels, clear opt-in process
+
+### Portfolio Rebalancing Recommendations
+- **Functionality**: AI-powered rebalancing suggestions with:
+  - Target vs current allocation analysis
+  - Specific buy/sell recommendations
+  - Rebalancing impact projections
+  - One-click rebalancing execution
+- **Purpose**: Maintains optimal portfolio allocation as market conditions change
+- **Success Criteria**: Accurate deviation detection, actionable rebalancing steps, seamless execution
 
 ## Design Direction
 
@@ -159,6 +190,9 @@
 - Tables for detailed investment breakdowns
 - Badges for risk levels and categories
 - Sliders for allocation adjustments
+- Switches and selects for notification preferences
+- Tabs for organizing dashboard content (performance, notifications)
+- Form inputs with validation for contact information
 
 **Component Customization**: Shadcn components styled with financial-appropriate color scheme and rounded corners (--radius: 0.75rem)
 
@@ -197,6 +231,8 @@
 - Real-time Updates: WebSocket connections for live price feeds and market status
 - API Integrations: NSE, BSE, AMFI for comprehensive Indian market coverage
 - Caching Strategy: 5-minute cache for market data to balance performance with freshness
+- Notification Infrastructure: Background scheduling system for automated portfolio summaries and alerts
+- Notification Delivery: Email and SMS integration with verification workflows
 
 **Data Sources Integration**:
 - Stocks: NSE/BSE APIs for real-time prices, fundamentals, and corporate actions
@@ -206,20 +242,30 @@
 
 **Scalability Needs**: Architecture supports multiple broker integrations and additional asset classes (crypto, international markets)
 
-**Testing Focus**: AI recommendation accuracy, broker integration reliability, financial calculation precision
+**Testing Focus**: 
+- AI recommendation accuracy and personalization
+- Broker integration reliability and security
+- Financial calculation precision with investment amounts
+- Notification delivery success rates across email and SMS
+- Portfolio performance calculation accuracy
+- Real-time data integration and caching performance
 
 **Critical Questions**: 
 - How do we ensure AI recommendations remain compliant with Indian financial regulations?
 - What fallback mechanisms exist if broker integrations fail?
 - How do we handle users with complex financial situations that don't fit standard profiles?
+- How do we ensure reliable notification delivery and maintain user trust in automated updates?
+- How do we balance notification frequency with user engagement without becoming intrusive?
 
 ## Reflection
 
-This approach uniquely combines enterprise-grade investment advisory capabilities with consumer-friendly UX, specifically tailored for the Indian market. The AI-driven personalization addresses the gap between generic investment platforms and expensive financial advisors.
+This approach uniquely combines enterprise-grade investment advisory capabilities with consumer-friendly UX, specifically tailored for the Indian market. The AI-driven personalization, combined with comprehensive performance tracking and automated notification system, addresses the gap between generic investment platforms and expensive financial advisors.
 
 Key assumptions to validate:
 - Users will trust AI-generated financial advice
 - Broker integrations can be implemented reliably
 - The guided approach doesn't feel overly prescriptive
+- Users will opt-in to and value automated portfolio notifications
+- Performance tracking with investment amount accuracy builds user confidence
 
-What makes this exceptional is the seamless bridge between sophisticated financial planning and execution, democratizing professional investment management for retail investors in India.
+What makes this exceptional is the seamless bridge between sophisticated financial planning, execution, and ongoing portfolio management with automated engagement through personalized notifications - democratizing professional investment management for retail investors in India.
