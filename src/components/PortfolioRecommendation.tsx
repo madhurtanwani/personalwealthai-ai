@@ -470,7 +470,7 @@ Format the response with clear sections and specific recommendations that a clie
             </div>
           </CardContent>
         </Card>
-      )}
+      )
 
       {/* Market Overview */}
       <MarketData className="mb-6" />
@@ -659,7 +659,7 @@ Format the response with clear sections and specific recommendations that a clie
                                 <span className="font-medium">{investment.expenseRatio}</span>
                               </div>
                             )}
-                                ₹{((portfolio.totalAmount * investment.allocation) / 100).toLocaleString('en-IN')}
+                            <div>
                               <span className="text-muted-foreground">Tax: </span>
                               <span className="font-medium">{investment.taxImplication}</span>
                             </div>
