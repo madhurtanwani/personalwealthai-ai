@@ -446,31 +446,42 @@ Format the response with clear sections and specific recommendations that a clie
         </p>
       </div>
       <Card>
-              <CardContent
-              className="min-h-[200px] text-sm bg-white border-amber-200 resize-none"
-              placeholder="Generated prompt will appear here..."
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <Lightbulb size={20} className="text-amber-600" />
+            <CardTitle className="text-amber-700">Generated LLM Prompt</CardTitle>
+          </div>
+          <CardDescription>
+            This prompt captures your financial profile and can be used with any LLM for portfolio recommendations
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex justify-between items-center">
+            <Badge variant="secondary" className="bg-amber-100 text-amber-800">
+              {generatedPrompt.length.toLocaleString()} characters
+            </Badge>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={copyPromptToClipboard}
+              className="text-amber-700 border-amber-300 hover:bg-amber-100"
             >
-            <div className="flex justify-between items-center">
-              <Badge variant="secondary" className="bg-amber-100 text-amber-800">
-                {generatedPrompt.length.toLocaleString()} characters
-              </Badge>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={copyPromptToClipboard}
-                className="text-amber-700 border-amber-300 hover:bg-amber-100"
-              >
-                <Copy size={16} className="mr-2" />
-                Copy Prompt
-              </Button>
-            </div>
-            <div className="text-xs text-amber-600 bg-amber-100 p-3 rounded-lg">
-              <strong>How to use:</strong> Copy this prompt and paste it into ChatGPT, Claude, or any other LLM to get detailed, 
-              personalized portfolio recommendations. The prompt includes all your financial profile details and requirements.
-            </div>
-          </CardContent>
-        </Card>
-      )
+              <Copy size={16} className="mr-2" />
+              Copy Prompt
+            </Button>
+          </div>
+          <Textarea
+            value={generatedPrompt}
+            readOnly
+            className="min-h-[200px] text-sm bg-white border-amber-200 resize-none"
+            placeholder="Generated prompt will appear here..."
+          />
+          <div className="text-xs text-amber-600 bg-amber-100 p-3 rounded-lg">
+            <strong>How to use:</strong> Copy this prompt and paste it into ChatGPT, Claude, or any other LLM to get detailed, 
+            personalized portfolio recommendations. The prompt includes all your financial profile details and requirements.
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Market Overview */}
       <MarketData className="mb-6" />
