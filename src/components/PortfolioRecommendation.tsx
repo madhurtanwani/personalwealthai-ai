@@ -499,22 +499,6 @@ Format the response with clear sections and specific recommendations that a clie
             <div className="flex items-center justify-between">
               <Label>Initial Investment</Label>
               <Badge variant="secondary">₹{investmentAmount[0].toLocaleString('en-IN')}</Badge>
-      {/* Market Overview */}
-      <MarketData className="mb-6" />
-
-      {/* Investment Amount Selector */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <DollarSign size={20} />
-            Investment Amount
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <Label>Initial Investment</Label>
-              <Badge variant="secondary">₹{investmentAmount[0].toLocaleString('en-IN')}</Badge>
             </div>
             <Slider
               value={investmentAmount}
@@ -531,6 +515,9 @@ Format the response with clear sections and specific recommendations that a clie
           </div>
         </CardContent>
       </Card>
+
+      {/* Market Overview */}
+      <MarketData className="mb-6" />
 
       <div className="grid lg:grid-cols-3 gap-6">
         {/* Portfolio Summary */}
