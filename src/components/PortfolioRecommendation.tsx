@@ -7,11 +7,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Slider } from '@/components/ui/slider'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
-import { PieChart, TrendUp, TrendDown, DollarSign, Building, Coins, Droplets, ArrowRight, Info, Activity } from '@phosphor-icons/react'
+import { Textarea } from '@/components/ui/textarea'
+import { PieChart, TrendUp, TrendDown, DollarSign, Building, Coins, Droplets, ArrowRight, Info, Activity, Copy, Lightbulb } from '@phosphor-icons/react'
 import { PieChart as RechartsPieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts'
 import { SecuritySearch } from '@/components/SecuritySearch'
 import { MarketData } from '@/components/MarketData'
 import { dataService, type SecurityData, type StockData, type MutualFundData, type ETFData } from '@/services/dataService'
+import { toast } from 'sonner'
 
 interface UserProfile {
   age: number
@@ -66,6 +68,97 @@ export function PortfolioRecommendation({ userProfile, strategy, onComplete }: P
   const [investmentAmount, setInvestmentAmount] = useState([100000])
   const [selectedSecurities, setSelectedSecurities] = useState<SecurityData[]>([])
   const [realTimeData, setRealTimeData] = useState<SecurityData[]>([])
+  const [generatedPrompt, setGeneratedPrompt] = useState<string>('')
+
+  const generateDetailedPrompt = (profile: UserProfile, strategy: string, amount: number): string => {
+    const riskMapping = {
+      'very_conservative': 'Very Conservative (Capital preservation focus)',
+      'conservative': 'Conservative (Stable returns, low risk)',
+      'moderate': 'Moderate (Balanced risk-return)',
+      'aggressive': 'Aggressive (High growth potential, higher risk)',
+      'very_aggressive': 'Very Aggressive (Maximum growth, highest risk)'
+    }
+
+    const experienceMapping = {
+      'beginner': 'Beginner (0-2 years)',
+      'intermediate': 'Intermediate (2-5 years)', 
+      'experienced': 'Experienced (5+ years)',
+      'expert': 'Expert (10+ years, professional)'
+    }
+
+    const horizonMapping = {
+      'short': 'Short-term (1-3 years)',
+      'medium': 'Medium-term (3-7 years)',
+      'long': 'Long-term (7+ years)'
+    }
+
+    return `You are an expert financial advisor specializing in the Indian investment market. Based on the detailed client profile and selected strategy below, recommend a specific, implementable investment portfolio.
+
+CLIENT PROFILE:
+- Age: ${profile.age} years
+- Annual Income: ${profile.income}
+- Risk Tolerance: ${riskMapping[profile.riskTolerance] || profile.riskTolerance}
+- Investment Experience: ${experienceMapping[profile.experience] || profile.experience}
+- Tax Bracket: ${profile.taxBracket}
+- Investment Horizon: ${horizonMapping[profile.investmentHorizon] || profile.investmentHorizon}
+- Investment Goals: ${profile.investmentGoals.join(', ')}
+- Investment Amount: ₹${amount.toLocaleString('en-IN')}
+${profile.additionalInfo ? `- Additional Information: ${profile.additionalInfo}` : ''}
+
+SELECTED STRATEGY: ${strategy}
+
+REQUIREMENTS FOR PORTFOLIO RECOMMENDATION:
+
+1. ASSET ALLOCATION:
+   - Provide specific percentage allocation across: Equity (Domestic), Equity (International), Debt (Government Bonds, Corporate Bonds, PSU Bonds), Real Estate (Physical Property, REITs, InvITs), Commodities (Gold, Silver), Liquid Funds (FDs, Cash, Liquid MFs)
+   - Justify allocation based on client's risk profile and investment horizon
+
+2. SPECIFIC SECURITY RECOMMENDATIONS:
+   - List exact mutual funds, ETFs, stocks, bonds with their names and symbols
+   - For each recommendation, provide: Expense ratio, Expected returns, Risk level, Tax implications, Why it's suitable for this client
+   - Prioritize tax-efficient and cost-efficient options available in Indian markets
+
+3. TAX OPTIMIZATION:
+   - Consider ELSS for 80C benefits if applicable
+   - Balance between tax-saving instruments and growth potential
+   - Factor in LTCG, STCG, and dividend taxation rules
+
+4. IMPLEMENTATION STRATEGY:
+   - Suggest SIP amounts and frequencies for mutual funds
+   - Recommended lump sum vs SIP split
+   - Rebalancing frequency and triggers
+   - Entry and exit strategies
+
+5. RISK MANAGEMENT:
+   - Diversification across sectors, market caps, and geographies
+   - Emergency fund recommendations
+   - Insurance considerations if relevant
+
+6. MONITORING & REVIEW:
+   - Key performance indicators to track
+   - Review frequency recommendations
+   - Triggers for portfolio adjustments
+
+Please provide a comprehensive, actionable portfolio recommendation that can be immediately implemented through Indian brokers like Zerodha, Groww, or similar platforms. Focus on practical, available investment options with specific fund names, AMCs, and rationale for each choice.
+
+Format the response with clear sections and specific recommendations that a client can act upon immediately.`
+  }
+
+  useEffect(() => {
+    if (userProfile && strategy) {
+      const prompt = generateDetailedPrompt(userProfile, strategy, investmentAmount[0])
+      setGeneratedPrompt(prompt)
+    }
+  }, [userProfile, strategy, investmentAmount])
+
+  const copyPromptToClipboard = async () => {
+    try {
+      await navigator.clipboard.writeText(generatedPrompt)
+      toast.success('Portfolio generation prompt copied to clipboard!')
+    } catch (err) {
+      toast.error('Failed to copy prompt to clipboard')
+    }
+  }
 
   useEffect(() => {
     generatePortfolio()
@@ -87,12 +180,10 @@ export function PortfolioRecommendation({ userProfile, strategy, onComplete }: P
       }
     }
   }, [portfolio])
-
   const generatePortfolio = async () => {
     setIsGenerating(true)
     
     try {
-      // Fetch real market data for recommendations
       const [stocks, mutualFunds, etfs] = await Promise.all([
         dataService.getStocks(),
         dataService.getMutualFunds(),
@@ -354,6 +445,48 @@ export function PortfolioRecommendation({ userProfile, strategy, onComplete }: P
           Specific investment recommendations optimized for tax efficiency and returns
         </p>
       </div>
+
+      {/* LLM Prompt Display */}
+      {generatedPrompt && (
+        <Card className="border-amber-200 bg-amber-50/50">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-amber-800">
+              <Lightbulb size={20} />
+              Portfolio Generation Prompt
+            </CardTitle>
+            <CardDescription className="text-amber-700">
+              This detailed prompt was generated based on your profile and strategy selection. 
+              You can copy this prompt and use it with any LLM to get portfolio recommendations.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Textarea
+              value={generatedPrompt}
+              readOnly
+              className="min-h-[200px] text-sm bg-white border-amber-200 resize-none"
+              placeholder="Generated prompt will appear here..."
+            />
+            <div className="flex justify-between items-center">
+              <Badge variant="secondary" className="bg-amber-100 text-amber-800">
+                {generatedPrompt.length.toLocaleString()} characters
+              </Badge>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={copyPromptToClipboard}
+                className="text-amber-700 border-amber-300 hover:bg-amber-100"
+              >
+                <Copy size={16} className="mr-2" />
+                Copy Prompt
+              </Button>
+            </div>
+            <div className="text-xs text-amber-600 bg-amber-100 p-3 rounded-lg">
+              <strong>How to use:</strong> Copy this prompt and paste it into ChatGPT, Claude, or any other LLM to get detailed, 
+              personalized portfolio recommendations. The prompt includes all your financial profile details and requirements.
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Market Overview */}
       <MarketData className="mb-6" />
