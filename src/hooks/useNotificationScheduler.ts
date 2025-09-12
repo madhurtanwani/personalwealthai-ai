@@ -3,22 +3,22 @@ import { useKV } from '@github/spark/hooks'
 import { NotificationService } from '@/lib/notificationService'
 import { toast } from 'sonner'
 
-interface NotificationSettings {
+interface NotificationPreferences {
   email: {
-    enabled: boolean
     address: string
+    enabled: boolean
     verified: boolean
   }
   sms: {
-    enabled: boolean
     phone: string
+    enabled: boolean
     verified: boolean
   }
-  frequency: 'daily' | 'weekly' | 'monthly'
-  portfolioSummary: boolean
+  portfolioSummary: {
+    enabled: boolean
+    frequency: 'daily' | 'weekly' | 'monthly'
+  }
   performanceAlerts: boolean
-  rebalanceAlerts: boolean
-  marketAlerts: boolean
   lastSent?: string
 }
 
@@ -27,14 +27,14 @@ interface NotificationSettings {
  * Runs every 30 minutes to check if it's time to send updates
  */
 export function useNotificationScheduler() {
-  const [notificationSettings, setNotificationSettings] = useKV<NotificationSettings>('notification-settings', {
+  const [notificationPreferences, setNotificationPreferences] = useKV<NotificationPreferences>('notification-preferences', {
     email: { enabled: false, address: '', verified: false },
     sms: { enabled: false, phone: '', verified: false },
-    frequency: 'weekly',
-    portfolioSummary: true,
-    performanceAlerts: true,
-    rebalanceAlerts: true,
-    marketAlerts: false
+    portfolioSummary: {
+      enabled: true,
+      frequency: 'weekly'
+    },
+    performanceAlerts: true
   })
   
   const [portfolioData] = useKV<any>('portfolio-performance', null)
@@ -53,18 +53,18 @@ export function useNotificationScheduler() {
     checkAndSendScheduledNotifications()
 
     return () => clearInterval(checkInterval)
-  }, [notificationSettings, portfolioData])
+  }, [notificationPreferences, portfolioData])
 
   const checkAndSendScheduledNotifications = async () => {
-    // Only proceed if we have portfolio data and notification settings
-    if (!portfolioData || !notificationSettings.portfolioSummary) {
+    // Only proceed if we have portfolio data and portfolio summary is enabled
+    if (!portfolioData || !notificationPreferences.portfolioSummary.enabled) {
       return
     }
 
     // Check if any notification method is enabled and verified
     const hasNotificationMethods = (
-      (notificationSettings.email.enabled && notificationSettings.email.verified) ||
-      (notificationSettings.sms.enabled && notificationSettings.sms.verified)
+      (notificationPreferences.email.enabled && notificationPreferences.email.verified) ||
+      (notificationPreferences.sms.enabled && notificationPreferences.sms.verified)
     )
 
     if (!hasNotificationMethods) {
@@ -72,7 +72,7 @@ export function useNotificationScheduler() {
     }
 
     // Check if it's time to send an update
-    const shouldSend = NotificationService.shouldSendScheduledUpdate(notificationSettings)
+    const shouldSend = NotificationService.shouldSendScheduledUpdate(notificationPreferences)
     
     if (!shouldSend) {
       return
@@ -97,14 +97,14 @@ export function useNotificationScheduler() {
       console.log('Sending scheduled portfolio update...')
       
       const result = await NotificationService.sendNotification(
-        notificationSettings, 
+        notificationPreferences, 
         mockPortfolioData, 
         'summary'
       )
 
       if (result.success) {
         // Update last sent timestamp
-        setNotificationSettings(current => ({
+        setNotificationPreferences(current => ({
           ...current,
           lastSent: new Date().toISOString()
         }))
@@ -125,10 +125,10 @@ export function useNotificationScheduler() {
 
   const getEnabledMethods = () => {
     const methods = []
-    if (notificationSettings.email.enabled && notificationSettings.email.verified) {
+    if (notificationPreferences.email.enabled && notificationPreferences.email.verified) {
       methods.push('email')
     }
-    if (notificationSettings.sms.enabled && notificationSettings.sms.verified) {
+    if (notificationPreferences.sms.enabled && notificationPreferences.sms.verified) {
       methods.push('SMS')
     }
     return methods.join(' and ')
@@ -157,13 +157,13 @@ export function useNotificationScheduler() {
       }
 
       const result = await NotificationService.sendNotification(
-        notificationSettings, 
+        notificationPreferences, 
         mockPortfolioData, 
         'summary'
       )
 
       if (result.success) {
-        setNotificationSettings(current => ({
+        setNotificationPreferences(current => ({
           ...current,
           lastSent: new Date().toISOString()
         }))
@@ -178,10 +178,10 @@ export function useNotificationScheduler() {
 
   return {
     triggerImmediateNotification,
-    nextScheduledTime: NotificationService.getNextScheduledTime(notificationSettings),
-    isSchedulingEnabled: notificationSettings.portfolioSummary && (
-      (notificationSettings.email.enabled && notificationSettings.email.verified) ||
-      (notificationSettings.sms.enabled && notificationSettings.sms.verified)
+    nextScheduledTime: NotificationService.getNextScheduledTime(notificationPreferences),
+    isSchedulingEnabled: notificationPreferences.portfolioSummary.enabled && (
+      (notificationPreferences.email.enabled && notificationPreferences.email.verified) ||
+      (notificationPreferences.sms.enabled && notificationPreferences.sms.verified)
     )
   }
 }

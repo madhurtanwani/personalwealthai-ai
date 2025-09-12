@@ -6,11 +6,12 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
 import { toast } from 'sonner'
-import { Bell, Envelope, DeviceMobile, Check, Clock } from '@phosphor-icons/react'
+import { Bell, Envelope, DeviceMobile, Check, Clock, TestTube, TrendUp, Info } from '@phosphor-icons/react'
 import { useKV } from '@github/spark/hooks'
 
-interface NotificationSettings {
+interface NotificationPreferences {
   email: {
     address: string
     enabled: boolean
@@ -21,16 +22,16 @@ interface NotificationSettings {
     enabled: boolean
     verified: boolean
   }
-  frequency: 'daily' | 'weekly' | 'monthly'
-  portfolioSummary: boolean
+  portfolioSummary: {
+    enabled: boolean
+    frequency: 'daily' | 'weekly' | 'monthly'
+  }
   performanceAlerts: boolean
-  rebalanceAlerts: boolean
-  marketAlerts: boolean
   lastSent?: string
 }
 
 export function NotificationSettings() {
-  const [settings, setSettings] = useKV<NotificationSettings>('notification-settings', {
+  const [preferences, setPreferences] = useKV<NotificationPreferences>('notification-preferences', {
     email: {
       address: '',
       enabled: false,
@@ -41,44 +42,58 @@ export function NotificationSettings() {
       enabled: false,
       verified: false
     },
-    frequency: 'weekly',
-    portfolioSummary: true,
-    performanceAlerts: true,
-    rebalanceAlerts: true,
-    marketAlerts: false
+    portfolioSummary: {
+      enabled: true,
+      frequency: 'weekly'
+    },
+    performanceAlerts: true
   })
 
   const [tempEmail, setTempEmail] = useState('')
   const [tempPhone, setTempPhone] = useState('')
   const [verifying, setVerifying] = useState<'email' | 'sms' | null>(null)
-  const [testingSummary, setTestingSummary] = useState(false)
+  const [sendingTest, setSendingTest] = useState(false)
+  const [testSummary, setTestSummary] = useState('')
 
   useEffect(() => {
-    setTempEmail(settings.email.address)
-    setTempPhone(settings.sms.phone)
-  }, [settings])
+    setTempEmail(preferences.email.address)
+    setTempPhone(preferences.sms.phone)
+  }, [preferences])
 
-  const updateSettings = (updates: Partial<NotificationSettings>) => {
-    setSettings(current => ({ ...current, ...updates }))
+  const updatePreferences = (updates: Partial<NotificationPreferences>) => {
+    setPreferences(current => ({ ...current, ...updates }))
   }
 
-  const updateEmailSettings = (updates: Partial<NotificationSettings['email']>) => {
-    setSettings(current => ({
+  const updateEmailSettings = (updates: Partial<NotificationPreferences['email']>) => {
+    setPreferences(current => ({
       ...current,
       email: { ...current.email, ...updates }
     }))
   }
 
-  const updateSmsSettings = (updates: Partial<NotificationSettings['sms']>) => {
-    setSettings(current => ({
+  const updateSmsSettings = (updates: Partial<NotificationPreferences['sms']>) => {
+    setPreferences(current => ({
       ...current,
       sms: { ...current.sms, ...updates }
     }))
   }
 
+  const updateSummarySettings = (updates: Partial<NotificationPreferences['portfolioSummary']>) => {
+    setPreferences(current => ({
+      ...current,
+      portfolioSummary: { ...current.portfolioSummary, ...updates }
+    }))
+  }
+
   const verifyEmail = async () => {
     if (!tempEmail) {
-      toast.error('Please enter an email address')
+      toast.error('Please enter a valid email address')
+      return
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(tempEmail)) {
+      toast.error('Please enter a valid email address')
       return
     }
 
@@ -93,12 +108,18 @@ export function NotificationSettings() {
     })
     
     setVerifying(null)
-    toast.success('Email verified successfully! You can now receive email notifications.')
+    toast.success('Email verified! You can now receive portfolio alerts via email.')
   }
 
   const verifySms = async () => {
     if (!tempPhone) {
-      toast.error('Please enter a phone number')
+      toast.error('Please enter a valid phone number')
+      return
+    }
+
+    const phoneRegex = /^\+?[\d\s\-\(\)]{10,}$/
+    if (!phoneRegex.test(tempPhone)) {
+      toast.error('Please enter a valid phone number')
       return
     }
 
@@ -113,63 +134,75 @@ export function NotificationSettings() {
     })
     
     setVerifying(null)
-    toast.success('Phone number verified successfully! You can now receive SMS notifications.')
+    toast.success('Phone verified! You can now receive portfolio alerts via SMS.')
   }
 
-  const sendTestSummary = async () => {
-    if (!settings.email.verified && !settings.sms.verified) {
+  const generateTestSummary = async () => {
+    if (!preferences.email.verified && !preferences.sms.verified) {
       toast.error('Please verify at least one notification method first')
       return
     }
 
-    setTestingSummary(true)
-
-    // Generate test portfolio summary using AI
-    const prompt = spark.llmPrompt`Generate a realistic portfolio performance summary email for testing purposes. Include:
-    - Current portfolio value: $47,250
-    - Daily change: +$320 (+0.68%)
-    - Weekly performance: +2.1%
-    - Best performing asset: VTSAX (+1.2%)
-    - Worst performing asset: VTIAX (-0.5%)
-    - Asset allocation status
-    - Any recommendations
-    
-    Format as a clean, professional email that would be sent to an investor. Make it encouraging but realistic.`
+    setSendingTest(true)
 
     try {
+      const prompt = spark.llmPrompt`Generate a realistic portfolio performance summary for an investment app notification. Include:
+
+Portfolio Details:
+- Current value: $47,250
+- Daily change: +$320 (+0.68%)
+- Weekly performance: +2.1%
+- Monthly performance: +5.8%
+
+Holdings Performance:
+- VTSAX (Total Stock Market): +1.2% (best performer)
+- VTIAX (International Stock): -0.5% (needs attention)
+- VBTLX (Total Bond Market): +0.3%
+- VXUS (International Developed): +0.8%
+
+Key Insights:
+- Portfolio is well-diversified
+- International markets underperforming
+- Bond allocation providing stability
+- Overall trending positive
+
+Format this as a concise, professional notification that would be sent via email or SMS. Make it encouraging but informative. Include a brief recommendation.`
+
       const summary = await spark.llm(prompt)
+      setTestSummary(summary)
       
       // Simulate sending the notification
-      await new Promise(resolve => setTimeout(resolve, 1500))
+      await new Promise(resolve => setTimeout(resolve, 1000))
       
       const methods = []
-      if (settings.email.enabled && settings.email.verified) methods.push('email')
-      if (settings.sms.enabled && settings.sms.verified) methods.push('SMS')
+      if (preferences.email.enabled && preferences.email.verified) methods.push('email')
+      if (preferences.sms.enabled && preferences.sms.verified) methods.push('SMS')
       
-      updateSettings({ lastSent: new Date().toISOString() })
-      toast.success(`Test portfolio summary sent via ${methods.join(' and ')}!`)
-      
-      // Show preview of the generated summary
-      console.log('Generated Summary:', summary)
+      updatePreferences({ lastSent: new Date().toISOString() })
+      toast.success(`Test portfolio summary generated and ready to send via ${methods.join(' and ')}!`)
       
     } catch (error) {
-      toast.error('Failed to generate test summary')
+      toast.error('Failed to generate test summary. Please try again.')
+      console.error('Error generating summary:', error)
     } finally {
-      setTestingSummary(false)
+      setSendingTest(false)
     }
   }
 
-  const getNextSendDate = () => {
+  const getNextSummaryDate = () => {
+    if (!preferences.portfolioSummary.enabled) return null
+    
     const now = new Date()
     const next = new Date()
     
-    switch (settings.frequency) {
+    switch (preferences.portfolioSummary.frequency) {
       case 'daily':
         next.setDate(now.getDate() + 1)
         next.setHours(9, 0, 0, 0)
         break
       case 'weekly':
-        next.setDate(now.getDate() + (7 - now.getDay()))
+        const daysUntilMonday = (7 - now.getDay() + 1) % 7 || 7
+        next.setDate(now.getDate() + daysUntilMonday)
         next.setHours(9, 0, 0, 0)
         break
       case 'monthly':
@@ -182,216 +215,259 @@ export function NotificationSettings() {
       weekday: 'long',
       year: 'numeric',
       month: 'long',
-      day: 'numeric'
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit'
     })
   }
 
+  const isNotificationSetup = (preferences.email.verified && preferences.email.enabled) || 
+                             (preferences.sms.verified && preferences.sms.enabled)
+
   return (
     <div className="space-y-6">
+      <div className="flex items-start gap-3 p-4 bg-accent/10 border border-accent/20 rounded-lg">
+        <Info size={20} className="text-accent mt-0.5" />
+        <div className="space-y-1">
+          <h3 className="font-medium text-sm">Performance Alert System</h3>
+          <p className="text-sm text-muted-foreground">
+            Get personalized portfolio summaries delivered to your inbox or phone. Stay informed about your investments without constantly checking your dashboard.
+          </p>
+        </div>
+      </div>
+
+      {/* Email Setup */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Envelope size={20} />
+            Email Notifications
+          </CardTitle>
+          <CardDescription>
+            Receive detailed portfolio summaries and performance insights via email
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="md:col-span-2">
+              <Input
+                type="email"
+                placeholder="Enter your email address"
+                value={tempEmail}
+                onChange={(e) => setTempEmail(e.target.value)}
+                disabled={preferences.email.verified}
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              {preferences.email.verified ? (
+                <Badge variant="secondary" className="flex items-center gap-1">
+                  <Check size={14} />
+                  Verified
+                </Badge>
+              ) : (
+                <Button
+                  onClick={verifyEmail}
+                  disabled={verifying === 'email' || !tempEmail}
+                  className="w-full"
+                >
+                  {verifying === 'email' ? 'Verifying...' : 'Verify Email'}
+                </Button>
+              )}
+            </div>
+          </div>
+          
+          <div className="flex items-center justify-between">
+            <Label className="text-sm font-medium">Enable Email Alerts</Label>
+            <Switch
+              checked={preferences.email.enabled}
+              onCheckedChange={(enabled) => updateEmailSettings({ enabled })}
+              disabled={!preferences.email.verified}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* SMS Setup */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <DeviceMobile size={20} />
+            SMS Notifications
+          </CardTitle>
+          <CardDescription>
+            Get concise portfolio updates sent directly to your phone
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="md:col-span-2">
+              <Input
+                type="tel"
+                placeholder="Enter your phone number (e.g., +1-555-123-4567)"
+                value={tempPhone}
+                onChange={(e) => setTempPhone(e.target.value)}
+                disabled={preferences.sms.verified}
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              {preferences.sms.verified ? (
+                <Badge variant="secondary" className="flex items-center gap-1">
+                  <Check size={14} />
+                  Verified
+                </Badge>
+              ) : (
+                <Button
+                  onClick={verifySms}
+                  disabled={verifying === 'sms' || !tempPhone}
+                  className="w-full"
+                >
+                  {verifying === 'sms' ? 'Verifying...' : 'Verify Phone'}
+                </Button>
+              )}
+            </div>
+          </div>
+          
+          <div className="flex items-center justify-between">
+            <Label className="text-sm font-medium">Enable SMS Alerts</Label>
+            <Switch
+              checked={preferences.sms.enabled}
+              onCheckedChange={(enabled) => updateSmsSettings({ enabled })}
+              disabled={!preferences.sms.verified}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Portfolio Summary Settings */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <TrendUp size={20} />
+            Portfolio Summary Schedule
+          </CardTitle>
+          <CardDescription>
+            Choose how often you want to receive portfolio performance summaries
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center justify-between">
+            <Label className="text-sm font-medium">Enable Portfolio Summaries</Label>
+            <Switch
+              checked={preferences.portfolioSummary.enabled}
+              onCheckedChange={(enabled) => updateSummarySettings({ enabled })}
+              disabled={!isNotificationSetup}
+            />
+          </div>
+
+          {preferences.portfolioSummary.enabled && (
+            <>
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Summary Frequency</Label>
+                <Select 
+                  value={preferences.portfolioSummary.frequency}
+                  onValueChange={(value: 'daily' | 'weekly' | 'monthly') => 
+                    updateSummarySettings({ frequency: value })
+                  }
+                  disabled={!isNotificationSetup}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="daily">Daily - Every morning at 9:00 AM</SelectItem>
+                    <SelectItem value="weekly">Weekly - Every Monday at 9:00 AM</SelectItem>
+                    <SelectItem value="monthly">Monthly - First day of each month at 9:00 AM</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              {getNextSummaryDate() && (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground bg-muted/50 p-3 rounded-lg">
+                  <Clock size={14} />
+                  <span>Next summary scheduled for: {getNextSummaryDate()}</span>
+                </div>
+              )}
+            </>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Performance Alerts */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Bell size={20} />
-            Notification Preferences
+            Performance Alerts
           </CardTitle>
           <CardDescription>
-            Configure how and when you receive portfolio updates and alerts
+            Get notified about significant portfolio changes and milestones
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
-          {/* Email Settings */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Envelope size={18} />
-                <Label className="text-base font-medium">Email Notifications</Label>
-              </div>
-              <Switch
-                checked={settings.email.enabled}
-                onCheckedChange={(enabled) => updateEmailSettings({ enabled })}
-                disabled={!settings.email.verified}
-              />
+        <CardContent>
+          <div className="flex items-center justify-between">
+            <div>
+              <Label className="text-sm font-medium">Enable Performance Alerts</Label>
+              <p className="text-xs text-muted-foreground mt-1">
+                Receive alerts for major gains, losses, or portfolio milestones
+              </p>
             </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div className="md:col-span-2">
-                <Input
-                  type="email"
-                  placeholder="Enter your email address"
-                  value={tempEmail}
-                  onChange={(e) => setTempEmail(e.target.value)}
-                  disabled={settings.email.verified}
-                />
-              </div>
-              <div className="flex items-center gap-2">
-                {settings.email.verified ? (
-                  <Badge variant="secondary" className="flex items-center gap-1">
-                    <Check size={14} />
-                    Verified
-                  </Badge>
-                ) : (
-                  <Button
-                    onClick={verifyEmail}
-                    disabled={verifying === 'email' || !tempEmail}
-                    className="w-full"
-                  >
-                    {verifying === 'email' ? 'Verifying...' : 'Verify'}
-                  </Button>
-                )}
-              </div>
-            </div>
+            <Switch
+              checked={preferences.performanceAlerts}
+              onCheckedChange={(checked) => updatePreferences({ performanceAlerts: checked })}
+              disabled={!isNotificationSetup}
+            />
           </div>
-
-          {/* SMS Settings */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <DeviceMobile size={18} />
-                <Label className="text-base font-medium">SMS Notifications</Label>
-              </div>
-              <Switch
-                checked={settings.sms.enabled}
-                onCheckedChange={(enabled) => updateSmsSettings({ enabled })}
-                disabled={!settings.sms.verified}
-              />
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div className="md:col-span-2">
-                <Input
-                  type="tel"
-                  placeholder="Enter your phone number"
-                  value={tempPhone}
-                  onChange={(e) => setTempPhone(e.target.value)}
-                  disabled={settings.sms.verified}
-                />
-              </div>
-              <div className="flex items-center gap-2">
-                {settings.sms.verified ? (
-                  <Badge variant="secondary" className="flex items-center gap-1">
-                    <Check size={14} />
-                    Verified
-                  </Badge>
-                ) : (
-                  <Button
-                    onClick={verifySms}
-                    disabled={verifying === 'sms' || !tempPhone}
-                    className="w-full"
-                  >
-                    {verifying === 'sms' ? 'Verifying...' : 'Verify'}
-                  </Button>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Frequency Settings */}
-          <div className="space-y-4">
-            <Label className="text-base font-medium">Summary Frequency</Label>
-            <Select 
-              value={settings.frequency}
-              onValueChange={(value: 'daily' | 'weekly' | 'monthly') => 
-                updateSettings({ frequency: value })
-              }
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="daily">Daily (Every morning at 9 AM)</SelectItem>
-                <SelectItem value="weekly">Weekly (Every Monday at 9 AM)</SelectItem>
-                <SelectItem value="monthly">Monthly (First of each month at 9 AM)</SelectItem>
-              </SelectContent>
-            </Select>
-            
-            {(settings.email.verified || settings.sms.verified) && (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Clock size={14} />
-                Next summary: {getNextSendDate()}
-              </div>
-            )}
-          </div>
-
-          {/* Alert Types */}
-          <div className="space-y-4">
-            <Label className="text-base font-medium">Alert Types</Label>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <Label className="text-sm">Portfolio Summary</Label>
-                  <p className="text-xs text-muted-foreground">
-                    Regular portfolio performance updates
-                  </p>
-                </div>
-                <Switch
-                  checked={settings.portfolioSummary}
-                  onCheckedChange={(checked) => updateSettings({ portfolioSummary: checked })}
-                />
-              </div>
-              
-              <div className="flex items-center justify-between">
-                <div>
-                  <Label className="text-sm">Performance Alerts</Label>
-                  <p className="text-xs text-muted-foreground">
-                    Significant gains, losses, or milestones
-                  </p>
-                </div>
-                <Switch
-                  checked={settings.performanceAlerts}
-                  onCheckedChange={(checked) => updateSettings({ performanceAlerts: checked })}
-                />
-              </div>
-
-              <div className="flex items-center justify-between">
-                <div>
-                  <Label className="text-sm">Rebalancing Alerts</Label>
-                  <p className="text-xs text-muted-foreground">
-                    When your portfolio needs rebalancing
-                  </p>
-                </div>
-                <Switch
-                  checked={settings.rebalanceAlerts}
-                  onCheckedChange={(checked) => updateSettings({ rebalanceAlerts: checked })}
-                />
-              </div>
-              
-              <div className="flex items-center justify-between">
-                <div>
-                  <Label className="text-sm">Market Alerts</Label>
-                  <p className="text-xs text-muted-foreground">
-                    Significant market events affecting your portfolio
-                  </p>
-                </div>
-                <Switch
-                  checked={settings.marketAlerts}
-                  onCheckedChange={(checked) => updateSettings({ marketAlerts: checked })}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Test Summary */}
-          {(settings.email.verified || settings.sms.verified) && (
-            <div className="pt-4 border-t">
-              <div className="flex items-center justify-between">
-                <div>
-                  <Label className="text-base font-medium">Test Notifications</Label>
-                  <p className="text-sm text-muted-foreground">
-                    Send a sample portfolio summary to test your settings
-                  </p>
-                </div>
-                <Button
-                  onClick={sendTestSummary}
-                  disabled={testingSummary}
-                  variant="outline"
-                >
-                  {testingSummary ? 'Sending...' : 'Send Test Summary'}
-                </Button>
-              </div>
-            </div>
-          )}
         </CardContent>
       </Card>
+
+      {/* Test Summary */}
+      {isNotificationSetup && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <TestTube size={20} />
+              Test Your Settings
+            </CardTitle>
+            <CardDescription>
+              Generate and preview a sample portfolio summary to test your notification settings
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Button
+              onClick={generateTestSummary}
+              disabled={sendingTest}
+              className="w-full"
+            >
+              {sendingTest ? 'Generating Test Summary...' : 'Generate Test Summary'}
+            </Button>
+            
+            {testSummary && (
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Generated Summary Preview:</Label>
+                <Textarea
+                  value={testSummary}
+                  readOnly
+                  className="min-h-[200px] text-sm"
+                  placeholder="Your test summary will appear here..."
+                />
+                <p className="text-xs text-muted-foreground">
+                  This is what would be sent to your {preferences.email.enabled && preferences.email.verified ? 'email' : ''}{preferences.email.enabled && preferences.email.verified && preferences.sms.enabled && preferences.sms.verified ? ' and ' : ''}{preferences.sms.enabled && preferences.sms.verified ? 'phone' : ''}.
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {!isNotificationSetup && (
+        <div className="text-center p-6 bg-muted/50 rounded-lg">
+          <Bell size={32} className="mx-auto text-muted-foreground mb-3" />
+          <h3 className="font-medium mb-1">Setup Required</h3>
+          <p className="text-sm text-muted-foreground">
+            Verify at least one notification method above to enable portfolio alerts
+          </p>
+        </div>
+      )}
     </div>
   )
 }

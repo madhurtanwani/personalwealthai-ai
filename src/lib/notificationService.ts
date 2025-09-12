@@ -1,21 +1,21 @@
 import { useKV } from '@github/spark/hooks'
 
-interface NotificationSettings {
+interface NotificationPreferences {
   email: {
-    enabled: boolean
     address: string
+    enabled: boolean
     verified: boolean
   }
   sms: {
-    enabled: boolean
     phone: string
+    enabled: boolean
     verified: boolean
   }
-  frequency: 'daily' | 'weekly' | 'monthly'
-  portfolioSummary: boolean
+  portfolioSummary: {
+    enabled: boolean
+    frequency: 'daily' | 'weekly' | 'monthly'
+  }
   performanceAlerts: boolean
-  rebalanceAlerts: boolean
-  marketAlerts: boolean
   lastSent?: string
 }
 
@@ -76,12 +76,12 @@ export class NotificationService {
   }
 
   static async sendNotification(
-    settings: NotificationSettings, 
+    preferences: NotificationPreferences, 
     portfolioData: PortfolioData,
     type: 'summary' | 'alert' = 'summary'
   ): Promise<{ success: boolean; message: string }> {
     
-    if (!settings.email.verified && !settings.sms.verified) {
+    if (!preferences.email.verified && !preferences.sms.verified) {
       return { success: false, message: 'No verified notification methods available' }
     }
 
@@ -89,16 +89,16 @@ export class NotificationService {
       let content: any
       
       if (type === 'summary') {
-        const summaryResponse = await this.generatePortfolioSummary(portfolioData, settings.frequency)
+        const summaryResponse = await this.generatePortfolioSummary(portfolioData, preferences.portfolioSummary.frequency)
         content = JSON.parse(summaryResponse)
       }
 
       const results = []
 
       // Send Email
-      if (settings.email.enabled && settings.email.verified) {
+      if (preferences.email.enabled && preferences.email.verified) {
         const emailResult = await this.sendEmail(
-          settings.email.address,
+          preferences.email.address,
           content.subject,
           content.email
         )
@@ -106,9 +106,9 @@ export class NotificationService {
       }
 
       // Send SMS
-      if (settings.sms.enabled && settings.sms.verified) {
+      if (preferences.sms.enabled && preferences.sms.verified) {
         const smsResult = await this.sendSMS(
-          settings.sms.phone,
+          preferences.sms.phone,
           content.sms
         )
         results.push(smsResult)
@@ -116,8 +116,8 @@ export class NotificationService {
 
       const allSuccessful = results.every(r => r.success)
       const methods = []
-      if (settings.email.enabled && settings.email.verified) methods.push('email')
-      if (settings.sms.enabled && settings.sms.verified) methods.push('SMS')
+      if (preferences.email.enabled && preferences.email.verified) methods.push('email')
+      if (preferences.sms.enabled && preferences.sms.verified) methods.push('SMS')
 
       return {
         success: allSuccessful,
@@ -157,15 +157,15 @@ export class NotificationService {
     return { success: true }
   }
 
-  static shouldSendScheduledUpdate(settings: NotificationSettings): boolean {
-    if (!settings.portfolioSummary) return false
-    if (!settings.lastSent) return true
+  static shouldSendScheduledUpdate(preferences: NotificationPreferences): boolean {
+    if (!preferences.portfolioSummary.enabled) return false
+    if (!preferences.lastSent) return true
 
-    const lastSent = new Date(settings.lastSent)
+    const lastSent = new Date(preferences.lastSent)
     const now = new Date()
     const diffHours = (now.getTime() - lastSent.getTime()) / (1000 * 60 * 60)
 
-    switch (settings.frequency) {
+    switch (preferences.portfolioSummary.frequency) {
       case 'daily':
         return diffHours >= 24
       case 'weekly':
@@ -177,11 +177,11 @@ export class NotificationService {
     }
   }
 
-  static getNextScheduledTime(settings: NotificationSettings): Date {
+  static getNextScheduledTime(preferences: NotificationPreferences): Date {
     const now = new Date()
     const next = new Date()
 
-    switch (settings.frequency) {
+    switch (preferences.portfolioSummary.frequency) {
       case 'daily':
         next.setDate(now.getDate() + 1)
         next.setHours(9, 0, 0, 0)
