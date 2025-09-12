@@ -74,12 +74,14 @@ export function PortfolioPerformance({ onOpenNotifications }: PortfolioPerforman
     // Simulate API delay
     await new Promise(resolve => setTimeout(resolve, 2000))
 
-    // Generate mock performance data based on portfolio recommendations
+    // Generate mock performance data based on portfolio recommendations and actual investment amount
+    const portfolioAmount = portfolio.totalAmount || 100000
+    
     const mockHoldings: PortfolioHolding[] = [
       {
         symbol: 'VTI',
         name: 'Vanguard Total Stock Market ETF',
-        shares: 45,
+        shares: Math.floor((portfolioAmount * 0.40) / 238.45), // Calculate shares based on 40% allocation
         currentPrice: 238.45,
         purchasePrice: 235.20,
         allocation: 40,
@@ -88,7 +90,7 @@ export function PortfolioPerformance({ onOpenNotifications }: PortfolioPerforman
       {
         symbol: 'VTIAX',
         name: 'Vanguard Total International Stock',
-        shares: 25,
+        shares: Math.floor((portfolioAmount * 0.30) / 118.45), // Calculate shares based on 30% allocation
         currentPrice: 118.45,
         purchasePrice: 115.80,
         allocation: 30,
@@ -97,7 +99,7 @@ export function PortfolioPerformance({ onOpenNotifications }: PortfolioPerforman
       {
         symbol: 'BND',
         name: 'Vanguard Total Bond Market ETF',
-        shares: 35,
+        shares: Math.floor((portfolioAmount * 0.20) / 81.23), // Calculate shares based on 20% allocation
         currentPrice: 81.23,
         purchasePrice: 79.45,
         allocation: 20,
@@ -106,7 +108,7 @@ export function PortfolioPerformance({ onOpenNotifications }: PortfolioPerforman
       {
         symbol: 'VNQ',
         name: 'Vanguard Real Estate ETF',
-        shares: 12,
+        shares: Math.floor((portfolioAmount * 0.10) / 92.34), // Calculate shares based on 10% allocation
         currentPrice: 92.34,
         purchasePrice: 88.67,
         allocation: 10,

@@ -212,6 +212,17 @@ Format the response with clear sections and specific recommendations that a clie
     }
   }
 
+  // Update portfolio when investment amount changes
+  useEffect(() => {
+    if (portfolio) {
+      const updatedPortfolio = {
+        ...portfolio,
+        totalAmount: investmentAmount[0]
+      }
+      setPortfolio(updatedPortfolio)
+    }
+  }, [investmentAmount])
+
   const createPersonalizedPortfolio = (
     profile: UserProfile, 
     strategyId: string, 
@@ -483,9 +494,6 @@ Format the response with clear sections and specific recommendations that a clie
         </CardContent>
       </Card>
 
-      {/* Market Overview */}
-      <MarketData className="mb-6" />
-
       {/* Investment Amount Selector */}
       <Card>
         <CardHeader>
@@ -515,9 +523,6 @@ Format the response with clear sections and specific recommendations that a clie
           </div>
         </CardContent>
       </Card>
-
-      {/* Market Overview */}
-      <MarketData className="mb-6" />
 
       <div className="grid lg:grid-cols-3 gap-6">
         {/* Portfolio Summary */}
