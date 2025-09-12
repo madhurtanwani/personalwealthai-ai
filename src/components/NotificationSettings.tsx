@@ -1,26 +1,24 @@
 import { useState, useEffect } from 'react'
-import { useKV } from '@github/spark/hooks'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from 'sonner'
-import { Bell, Envelope, DeviceMobile, Check, X, Clock, Send } from '@phosphor-icons/react'
-import { NotificationService } from '@/lib/notificationService'
-import { useNotificationScheduler } from '@/hooks/useNotificationScheduler'
+import { Bell, Envelope, DeviceMobile, Check, Clock } from '@phosphor-icons/react'
+import { useKV } from '@github/spark/hooks'
 
 interface NotificationSettings {
   email: {
-    enabled: boolean
     address: string
+    enabled: boolean
     verified: boolean
   }
   sms: {
-    enabled: boolean
     phone: string
+    enabled: boolean
     verified: boolean
   }
   frequency: 'daily' | 'weekly' | 'monthly'
@@ -31,33 +29,29 @@ interface NotificationSettings {
   lastSent?: string
 }
 
-const defaultSettings: NotificationSettings = {
-  email: {
-    enabled: false,
-    address: '',
-    verified: false
-  },
-  sms: {
-    enabled: false,
-    phone: '',
-    verified: false
-  },
-  frequency: 'weekly',
-  portfolioSummary: true,
-  performanceAlerts: true,
-  rebalanceAlerts: true,
-  marketAlerts: false
-}
-
 export function NotificationSettings() {
-  const [settings, setSettings] = useKV<NotificationSettings>('notification-settings', defaultSettings)
+  const [settings, setSettings] = useKV<NotificationSettings>('notification-settings', {
+    email: {
+      address: '',
+      enabled: false,
+      verified: false
+    },
+    sms: {
+      phone: '',
+      enabled: false,
+      verified: false
+    },
+    frequency: 'weekly',
+    portfolioSummary: true,
+    performanceAlerts: true,
+    rebalanceAlerts: true,
+    marketAlerts: false
+  })
+
   const [tempEmail, setTempEmail] = useState('')
   const [tempPhone, setTempPhone] = useState('')
   const [verifying, setVerifying] = useState<'email' | 'sms' | null>(null)
   const [testingSummary, setTestingSummary] = useState(false)
-  
-  // Get notification scheduler hook
-  const { triggerImmediateNotification, nextScheduledTime, isSchedulingEnabled } = useNotificationScheduler()
 
   useEffect(() => {
     setTempEmail(settings.email.address)
@@ -99,7 +93,7 @@ export function NotificationSettings() {
     })
     
     setVerifying(null)
-    toast.success('Email verified successfully! You can now receive notifications.')
+    toast.success('Email verified successfully! You can now receive email notifications.')
   }
 
   const verifySms = async () => {
@@ -130,33 +124,36 @@ export function NotificationSettings() {
 
     setTestingSummary(true)
 
-    try {
-      // Mock portfolio data for testing
-      const mockPortfolioData = {
-        totalValue: 47250,
-        totalGainLoss: 3250,
-        gainLossPercent: 7.35,
-        dayChange: 320,
-        dayChangePercent: 0.68,
-        holdings: [
-          { symbol: 'VTI', name: 'Vanguard Total Stock Market', allocation: 40, performance: 1.2 },
-          { symbol: 'VTIAX', name: 'Vanguard Total International', allocation: 30, performance: -0.5 },
-          { symbol: 'BND', name: 'Vanguard Total Bond Market', allocation: 20, performance: 0.3 },
-          { symbol: 'VNQ', name: 'Vanguard Real Estate', allocation: 10, performance: 2.1 }
-        ]
-      }
+    // Generate test portfolio summary using AI
+    const prompt = spark.llmPrompt`Generate a realistic portfolio performance summary email for testing purposes. Include:
+    - Current portfolio value: $47,250
+    - Daily change: +$320 (+0.68%)
+    - Weekly performance: +2.1%
+    - Best performing asset: VTSAX (+1.2%)
+    - Worst performing asset: VTIAX (-0.5%)
+    - Asset allocation status
+    - Any recommendations
+    
+    Format as a clean, professional email that would be sent to an investor. Make it encouraging but realistic.`
 
-      const result = await NotificationService.sendNotification(settings, mockPortfolioData, 'summary')
+    try {
+      const summary = await spark.llm(prompt)
       
-      if (result.success) {
-        updateSettings({ lastSent: new Date().toISOString() })
-        toast.success(result.message)
-      } else {
-        toast.error(result.message)
-      }
+      // Simulate sending the notification
+      await new Promise(resolve => setTimeout(resolve, 1500))
+      
+      const methods = []
+      if (settings.email.enabled && settings.email.verified) methods.push('email')
+      if (settings.sms.enabled && settings.sms.verified) methods.push('SMS')
+      
+      updateSettings({ lastSent: new Date().toISOString() })
+      toast.success(`Test portfolio summary sent via ${methods.join(' and ')}!`)
+      
+      // Show preview of the generated summary
+      console.log('Generated Summary:', summary)
       
     } catch (error) {
-      toast.error('Failed to send test summary')
+      toast.error('Failed to generate test summary')
     } finally {
       setTestingSummary(false)
     }
@@ -191,29 +188,6 @@ export function NotificationSettings() {
 
   return (
     <div className="space-y-6">
-      {/* Scheduler Status */}
-      {isSchedulingEnabled && (
-        <Card className="border-green-200 bg-green-50">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="h-2 w-2 rounded-full bg-green-600 animate-pulse"></div>
-              <div>
-                <p className="font-medium text-green-900">Automatic notifications enabled</p>
-                <p className="text-sm text-green-800">
-                  Next {settings.frequency} summary: {nextScheduledTime.toLocaleDateString('en-US', {
-                    weekday: 'long',
-                    month: 'long',
-                    day: 'numeric',
-                    hour: 'numeric',
-                    minute: '2-digit'
-                  })}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -315,7 +289,7 @@ export function NotificationSettings() {
           <div className="space-y-4">
             <Label className="text-base font-medium">Summary Frequency</Label>
             <Select 
-              value={settings.frequency} 
+              value={settings.frequency}
               onValueChange={(value: 'daily' | 'weekly' | 'monthly') => 
                 updateSettings({ frequency: value })
               }
@@ -367,7 +341,7 @@ export function NotificationSettings() {
                   onCheckedChange={(checked) => updateSettings({ performanceAlerts: checked })}
                 />
               </div>
-              
+
               <div className="flex items-center justify-between">
                 <div>
                   <Label className="text-sm">Rebalancing Alerts</Label>
@@ -398,7 +372,7 @@ export function NotificationSettings() {
 
           {/* Test Summary */}
           {(settings.email.verified || settings.sms.verified) && (
-            <div className="pt-4 border-t space-y-4">
+            <div className="pt-4 border-t">
               <div className="flex items-center justify-between">
                 <div>
                   <Label className="text-base font-medium">Test Notifications</Label>
@@ -414,100 +388,10 @@ export function NotificationSettings() {
                   {testingSummary ? 'Sending...' : 'Send Test Summary'}
                 </Button>
               </div>
-              
-              {/* Manual Trigger */}
-              <div className="flex items-center justify-between">
-                <div>
-                  <Label className="text-base font-medium">Send Update Now</Label>
-                  <p className="text-sm text-muted-foreground">
-                    Trigger an immediate portfolio summary
-                  </p>
-                </div>
-                <Button
-                  onClick={triggerImmediateNotification}
-                  disabled={!isSchedulingEnabled}
-                  className="flex items-center gap-2"
-                >
-                  <Send size={14} />
-                  Send Now
-                </Button>
-              </div>
             </div>
           )}
         </CardContent>
       </Card>
-
-      {/* Summary Card */}
-      {(settings.email.verified || settings.sms.verified) && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Active Notifications</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between text-sm">
-                <span>Delivery Methods:</span>
-                <div className="flex items-center gap-2">
-                  {settings.email.enabled && settings.email.verified && (
-                    <Badge variant="secondary" className="flex items-center gap-1">
-                      <Envelope size={12} />
-                      Email
-                    </Badge>
-                  )}
-                  {settings.sms.enabled && settings.sms.verified && (
-                    <Badge variant="secondary" className="flex items-center gap-1">
-                      <DeviceMobile size={12} />
-                      SMS
-                    </Badge>
-                  )}
-                </div>
-              </div>
-              
-              <div className="flex items-center justify-between text-sm">
-                <span>Frequency:</span>
-                <Badge variant="outline">{settings.frequency}</Badge>
-              </div>
-              
-              <div className="flex items-center justify-between text-sm">
-                <span>Active Alerts:</span>
-                <span className="text-muted-foreground">
-                  {[
-                    settings.portfolioSummary && 'Portfolio Summary',
-                    settings.performanceAlerts && 'Performance',
-                    settings.rebalanceAlerts && 'Rebalancing',
-                    settings.marketAlerts && 'Market'
-                  ].filter(Boolean).join(', ') || 'None'}
-                </span>
-              </div>
-              
-              <div className="flex items-center justify-between text-sm">
-                <span>Next summary:</span>
-                <span className="text-muted-foreground">
-                  {isSchedulingEnabled 
-                    ? nextScheduledTime.toLocaleDateString('en-US', {
-                        weekday: 'short',
-                        month: 'short', 
-                        day: 'numeric',
-                        hour: 'numeric',
-                        minute: '2-digit'
-                      })
-                    : 'Not scheduled'
-                  }
-                </span>
-              </div>
-              
-              {settings.lastSent && (
-                <div className="flex items-center justify-between text-sm">
-                  <span>Last Sent:</span>
-                  <span className="text-muted-foreground">
-                    {new Date(settings.lastSent).toLocaleDateString()}
-                  </span>
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      )}
     </div>
   )
 }
