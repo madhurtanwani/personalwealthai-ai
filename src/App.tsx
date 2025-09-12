@@ -1,16 +1,19 @@
 import { useState } from 'react'
 import { useKV } from '@github/spark/hooks'
+import { useNotificationScheduler } from '@/hooks/useNotificationScheduler'
 import { Progress } from '@/components/ui/progress'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { TrendUp, Brain, Target, ArrowRight, Shield, PieChart } from '@phosphor-icons/react'
+import { TrendUp, Brain, Target, ArrowRight, Shield, PieChart, Bell } from '@phosphor-icons/react'
 import { WelcomeScreen } from '@/components/WelcomeScreen'
 import { FinancialProfile } from '@/components/FinancialProfile'
 import { StrategyGeneration } from '@/components/StrategyGeneration'
 import { PortfolioRecommendation } from '@/components/PortfolioRecommendation'
 import { BrokerIntegration } from '@/components/BrokerIntegration'
 import { PortfolioPerformance } from '@/components/PortfolioPerformance'
+import { NotificationSettings } from '@/components/NotificationSettings'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 type AppStep = 'welcome' | 'profile' | 'strategy' | 'portfolio' | 'broker' | 'dashboard'
 
@@ -30,6 +33,10 @@ function App() {
   const [userProfile, setUserProfile] = useKV<UserProfile | null>('user-profile', null)
   const [selectedStrategy, setSelectedStrategy] = useKV<string | null>('selected-strategy', null)
   const [portfolio, setPortfolio] = useKV<any>('user-portfolio', null)
+  const [dashboardTab, setDashboardTab] = useState('performance')
+
+  // Initialize notification scheduler
+  const notificationScheduler = useNotificationScheduler()
 
   const steps = [
     { id: 'welcome', title: 'Welcome', icon: TrendUp },
@@ -161,7 +168,27 @@ function App() {
                 Edit Profile
               </Button>
             </div>
-            <PortfolioPerformance />
+            
+            <Tabs value={dashboardTab} onValueChange={setDashboardTab} className="space-y-6">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="performance" className="flex items-center gap-2">
+                  <PieChart size={16} />
+                  Performance
+                </TabsTrigger>
+                <TabsTrigger value="notifications" className="flex items-center gap-2">
+                  <Bell size={16} />
+                  Notifications
+                </TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="performance" className="space-y-6">
+                <PortfolioPerformance onOpenNotifications={() => setDashboardTab('notifications')} />
+              </TabsContent>
+              
+              <TabsContent value="notifications" className="space-y-6">
+                <NotificationSettings />
+              </TabsContent>
+            </Tabs>
           </div>
         )}
       </div>

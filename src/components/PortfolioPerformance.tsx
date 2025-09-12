@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react'
 import { useKV } from '@github/spark/hooks'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Tabs, TabsContent, TabsList, TabsTrigg
-import { PortfolioRebalancing } from '@/compo
-  TrendUp, 
-  DollarSign, 
-  PieChar
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { PerformanceAlerts } from '@/components/PerformanceAlerts'
+import { PortfolioRebalancing } from '@/components/PortfolioRebalancing'
+import { 
   TrendUp, 
   TrendDown, 
   DollarSign, 
@@ -14,7 +15,7 @@ import { PortfolioRebalancing } from '@/compo
   BarChart,
   Activity,
   Target,
-  name: st
+  ArrowUp,
   ArrowDown
 } from '@phosphor-icons/react'
 
@@ -26,7 +27,7 @@ interface PortfolioHolding {
   purchasePrice: number
   allocation: number
   sector: string
-i
+}
 
 interface PerformanceData {
   totalValue: number
@@ -34,20 +35,22 @@ interface PerformanceData {
   gainLossPercent: number
   dayChange: number
   dayChangePercent: number
-  const [isLoading, setIsLoadi
   lastUpdated: string
 }
 
 interface PerformanceMetrics {
   '1D': number
-    '3M': 8.45
+  '1W': number
   '1M': number
-  }
+  '3M': number
   '1Y': number
-  const fetchPo
 }
 
-export function PortfolioPerformance() {
+interface PortfolioPerformanceProps {
+  onOpenNotifications?: () => void
+}
+
+export function PortfolioPerformance({ onOpenNotifications }: PortfolioPerformanceProps) {
   const [portfolio] = useKV<any>('user-portfolio', null)
   const [performanceData, setPerformanceData] = useKV<PerformanceData | null>('portfolio-performance', null)
   const [isLoading, setIsLoading] = useState(false)
@@ -58,9 +61,8 @@ export function PortfolioPerformance() {
     '1D': 0.85,
     '1W': 2.34,
     '1M': -1.23,
-        name: '
+    '3M': 8.45,
     '1Y': 12.67,
-        purchase
   }
 
   // Simulate fetching real-time portfolio data
@@ -78,11 +80,11 @@ export function PortfolioPerformance() {
         symbol: 'VTI',
         name: 'Vanguard Total Stock Market ETF',
         shares: 45,
-    
+        currentPrice: 238.45,
         purchasePrice: 235.20,
         allocation: 40,
         sector: 'Broad Market'
-    cons
+      },
       {
         symbol: 'VTIAX',
         name: 'Vanguard Total International Stock',
@@ -96,29 +98,29 @@ export function PortfolioPerformance() {
         symbol: 'BND',
         name: 'Vanguard Total Bond Market ETF',
         shares: 35,
-
+        currentPrice: 81.23,
         purchasePrice: 79.45,
-      style: 'currency'
+        allocation: 20,
         sector: 'Bonds'
-    }).f
+      },
       {
-  const formatPercent 
+        symbol: 'VNQ',
         name: 'Vanguard Real Estate ETF',
-  }
+        shares: 12,
         currentPrice: 92.34,
         purchasePrice: 88.67,
         allocation: 10,
-          <CardTitle>Portfoli
+        sector: 'Real Estate'
       }
-     
+    ]
 
     const totalValue = mockHoldings.reduce((sum, holding) => 
       sum + (holding.shares * holding.currentPrice), 0
-     
+    )
     
     const totalCost = mockHoldings.reduce((sum, holding) => 
       sum + (holding.shares * holding.purchasePrice), 0
-     
+    )
 
     const totalGainLoss = totalValue - totalCost
     const gainLossPercent = (totalGainLoss / totalCost) * 100
@@ -128,311 +130,234 @@ export function PortfolioPerformance() {
       totalGainLoss,
       gainLossPercent,
       dayChange: totalValue * 0.0085, // Mock 0.85% daily change
-          <CardContent classN
+      dayChangePercent: 0.85,
+      lastUpdated: new Date().toISOString()
+    }
+
+    setPerformanceData(newPerformanceData)
+    setIsLoading(false)
+  }
+
+  useEffect(() => {
+    fetchPortfolioData()
+  }, [portfolio])
+
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD'
+    }).format(amount)
+  }
+
+  const formatPercent = (value: number) => {
+    return `${value >= 0 ? '+' : ''}${value.toFixed(2)}%`
+  }
+
+  if (!portfolio) {
+    return (
+      <Card>
+        <CardContent className="p-6 text-center">
+          <p className="text-muted-foreground">No portfolio data available</p>
+        </CardContent>
+      </Card>
+    )
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Performance Alerts */}
+      <PerformanceAlerts onOpenSettings={onOpenNotifications} />
+
+      {/* Portfolio Overview */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Total Portfolio Value
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-between">
               <div>
-                <p className="text-lg font-
-     
-
+                <p className="text-2xl font-bold">
+                  {performanceData ? formatCurrency(performanceData.totalValue) : '--'}
+                </p>
+                {performanceData && (
+                  <div className="flex items-center gap-1 mt-1">
+                    <span className={`text-sm ${performanceData.dayChange >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                      {performanceData.dayChange >= 0 ? <TrendUp size={14} /> : <TrendDown size={14} />}
+                      {formatCurrency(Math.abs(performanceData.dayChange))} ({formatPercent(performanceData.dayChangePercent)})
+                    </span>
+                  </div>
+                )}
               </div>
+              <DollarSign size={24} className="text-muted-foreground" />
             </div>
-   
+          </CardContent>
+        </Card>
 
-      <Tabs value={
-          <TabsTrigger value="overview">
-          <TabsTrigger val
-     
-        <TabsCont
-
-              <CardDescription>Current distrib
-            <CardContent>
-                {perform
-                  cons
-                  const isPosi
-                  ret
-   
-
-                          </Badge>
-                            <p className
-                          </div>
-   
-
-                   
-            
-            
-                    
-                      </div>
-                  )
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Total Gain/Loss
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className={`text-2xl font-bold ${performanceData?.totalGainLoss && performanceData.totalGainLoss >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                  {performanceData ? formatCurrency(performanceData.totalGainLoss) : '--'}
+                </p>
+                {performanceData && (
+                  <span className={`text-sm ${performanceData.gainLossPercent >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                    {formatPercent(performanceData.gainLossPercent)}
+                  </span>
+                )}
               </div>
-          </Card>
+              <Activity size={24} className="text-muted-foreground" />
+            </div>
+          </CardContent>
+        </Card>
 
-          <Card>
-              <CardTitle>Individual Holdings</CardTitle>
-            </Ca
-              <div cla
-             
-     
-   
-
-                    </tr>
-            
-            
-                    
-                      const isPositive = gainLoss >= 0
-                      return (
-                          <td className="py-
-                      
-                     
-                     
-                          <td classNa
-                            {formatCurrency
-                          <td className={`py-3 text-right ${isPositiv
-                              {isPositive ? <ArrowUp size={12} /
-                  
-                        </tr>
-                
-                </tabl
-            <
-     
-   
-
-              <CardDescription>Returns across different t
-
-          
-                    selectedPer
-                    <CardContent c
-                      <p className={`text-lg font-bold ${return_ >= 0 ? 'tex
-              
-                  </Card>
-              </div>
-              <div 
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Last Updated
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-lg font-medium">
+                  {performanceData ? new Date(performanceData.lastUpdated).toLocaleTimeString() : '--'}
+                </p>
                 <p className="text-sm text-muted-foreground">
-                  with a return of {formatPercent(performanceMetrics[selectedPeriod])}. 
-                    
-                  }
-              </di
+                  {performanceData ? new Date(performanceData.lastUpdated).toLocaleDateString() : 'No data'}
+                </p>
+              </div>
+              <Calendar size={24} className="text-muted-foreground" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Tabs value={selectedPeriod} onValueChange={(value) => setSelectedPeriod(value as keyof PerformanceMetrics)} className="space-y-6">
+        <TabsList className="grid w-full grid-cols-5">
+          <TabsTrigger value="1D">1D</TabsTrigger>
+          <TabsTrigger value="1W">1W</TabsTrigger>
+          <TabsTrigger value="1M">1M</TabsTrigger>
+          <TabsTrigger value="3M">3M</TabsTrigger>
+          <TabsTrigger value="1Y">1Y</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value={selectedPeriod} className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <BarChart size={20} />
+                Performance Analysis
+              </CardTitle>
+              <CardDescription>Returns for the selected time period</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="text-center space-y-2">
+                {performanceData && (
+                  <>
+                    <p className={`text-3xl font-bold ${performanceMetrics[selectedPeriod] >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                      {formatPercent(performanceMetrics[selectedPeriod])}
+                    </p>
+                    <Badge variant={performanceMetrics[selectedPeriod] >= 0 ? 'secondary' : 'destructive'}>
+                      {selectedPeriod} Performance
+                    </Badge>
+                  </>
+                )}
+              </div>
+            </CardContent>
           </Card>
 
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <PieChart size={20} />
+                  Portfolio Allocation
+                </CardTitle>
+                <CardDescription>Current distribution of your investments</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {performanceData && (
+                    <>
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-medium">Stocks (VTI)</span>
+                          <Badge variant="outline">40%</Badge>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-medium">International (VTIAX)</span>
+                          <Badge variant="outline">30%</Badge>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-medium">Bonds (BND)</span>
+                          <Badge variant="outline">20%</Badge>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-medium">Real Estate (VNQ)</span>
+                          <Badge variant="outline">10%</Badge>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
 
+            <Card>
+              <CardHeader>
+                <CardTitle>Performance Summary</CardTitle>
+                <CardDescription>Key metrics for your portfolio</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-muted-foreground">Best Performer</span>
+                    <div className="text-right">
+                      <p className="text-sm font-medium">VTI</p>
+                      <p className="text-xs text-green-600">+1.4%</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-muted-foreground">Worst Performer</span>
+                    <div className="text-right">
+                      <p className="text-sm font-medium">BND</p>
+                      <p className="text-xs text-red-600">-0.2%</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-muted-foreground">Portfolio Volatility</span>
+                    <Badge variant="secondary">Low</Badge>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-muted-foreground">Risk Level</span>
+                    <Badge variant="outline">Moderate</Badge>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
       </Tabs>
+
       {/* Action Buttons */}
-        <Button onClick={fetchPortfolioData} disabled={isLoadin
-          Refresh D
+      <div className="flex flex-wrap gap-3">
+        <Button onClick={fetchPortfolioData} disabled={isLoading}>
+          {isLoading ? 'Refreshing...' : 'Refresh Data'}
+        </Button>
         <Button variant="outline">
           View Full Report
-        <Button 
-          onClick={(
-          <Target size={16} className="mr-2" />
         </Button>
+        <PortfolioRebalancing />
+      </div>
     </div>
+  )
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
